@@ -33,6 +33,8 @@ The [validation record](windows-validation.json) includes the exact build receip
 
 Independent review covered force units and axes, octree pointer lifetime and worker scratch, regional invalidation, Git environment isolation, package provenance and public distribution scope. The known multi-world and collision-overlap limits are described in [technical details](TECHNICAL_DETAILS.md).
 
+The installer also prepared the combined profile from the authenticated upstream GitHub repository without a supplied checkout. A second request against the same preparation returned the recorded tree.
+
 ## Historical evidence
 
 The earlier [HoloHybridAutomaton campaign](MIGRATION.md#holohybridautomaton) used its original sonar-only binary. Separately, the [HoloVirtualBattery backend report](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/docs/verified_backend_report.md) records a roughly 0.01 observed-to-expected drag ratio on stock 2.3.0 and a roughly 1.0 ratio after the drag correction in runs at 60, 100 and 200 Hz. It records divergent client and physics timesteps at 20 Hz. These are historical runs and retain their own executable identities.

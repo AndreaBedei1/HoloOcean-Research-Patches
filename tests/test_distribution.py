@@ -60,8 +60,8 @@ class DistributionTests(unittest.TestCase):
     def test_citation_metadata_matches_distribution(self):
         metadata = json.loads((install.ROOT / ".zenodo.json").read_text(encoding="utf-8"))
         citation = (install.ROOT / "CITATION.cff").read_text(encoding="utf-8")
-        self.assertEqual(metadata["version"], install.PROJECT_VERSION)
-        self.assertIn(f'version: {metadata["version"]}\n', citation)
+        self.assertNotIn("version", metadata)
+        self.assertIn(f"version: {install.PROJECT_VERSION}\n", citation)
         self.assertIn(f'title: {metadata["title"]}\n', citation)
         self.assertIn(f'license: {metadata["license"].upper()}\n', citation)
         family, given = metadata["creators"][0]["name"].split(", ")
