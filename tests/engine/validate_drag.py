@@ -151,7 +151,7 @@ def validate(args, report):
     }
     for tps in args.ticks_per_sec:
         first_x = {}
-        with engine(args.package_root, scenario(tps), report) as env:
+        with engine(args.package_root, scenario(tps), report, args.output) as env:
             for case in cases():
                 name = case[0]
                 current, samples, prime_error = measure(env, tps, case, args.expected_scale)

@@ -124,15 +124,11 @@ def existing_install(output, request, expected_status):
 
 
 def patch_revision():
-    try:
-        root = Path(git(ROOT, "rev-parse", "--show-toplevel")).resolve()
-        if root == ROOT:
-            if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--",
-                   "install.py", "patches", "smoke.py"):
-                raise ValueError("Commit installer and patch changes before preparing a build")
-            return git(ROOT, "rev-parse", "HEAD")
-    except subprocess.CalledProcessError:
-        pass
+    if (ROOT / ".git").exists():
+        if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--",
+               "install.py", "patches", "smoke.py"):
+            raise ValueError("Commit installer and patch changes before preparing a build")
+        return git(ROOT, "rev-parse", "HEAD")
     archival = (ROOT / "release-revision.txt").read_text(encoding="ascii").strip()
     if re.fullmatch(r"[0-9a-f]{40}", archival):
         return archival
@@ -140,8 +136,6 @@ def patch_revision():
 
 
 def windows_tools(ue):
-    if os.name != "nt" or platform.machine().lower() not in ("amd64", "x86_64"):
-        raise ValueError("Engine builds require 64-bit Windows")
     engine = ue / "Engine"
     version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
     if (version["MajorVersion"], version["MinorVersion"]) != (5, 3):
@@ -150,8 +144,8 @@ def windows_tools(ue):
     ubt = engine / "Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
     if len(matches) != 1 or not ubt.is_file():
         raise ValueError("The installed Unreal Engine 5.3 toolchain must include bundled .NET and UnrealBuildTool")
-    vswhere = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / \
-        "Microsoft Visual Studio/Installer/vswhere.exe"
+    vswhere = (Path(os.environ.get("ProgramFiles(x86)") or os.environ["ProgramFiles"])
+               / "Microsoft Visual Studio/Installer/vswhere.exe")
     if not vswhere.is_file() or not subprocess.check_output([
         vswhere, "-latest", "-products", "*", "-requires",
         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath",
@@ -206,10 +200,12 @@ def install(args):
     if upstream is not None:
         protected.append(upstream)
     if not args.prepare_only:
+        if os.name != "nt" or platform.machine().lower() not in ("amd64", "x86_64"):
+            raise ValueError("Engine builds require 64-bit Windows")
         default_ocean = (Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
                          / "holoocean" / VERSION / "worlds/Ocean").resolve()
         ocean = (args.ocean or default_ocean).resolve()
-        ue = args.ue.resolve()
+        ue = (args.ue or Path(os.environ["ProgramFiles"]) / "Epic Games/UE_5.3").resolve()
         protected.extend((ocean, default_ocean.parents[2], ue))
     if any(output == p or p in output.parents or output in p.parents for p in protected):
         raise ValueError("Output must be separate from the project, upstream, Unreal and official package")
@@ -304,8 +300,7 @@ def main():
     parser.add_argument("--profile", choices=PROFILE_PATCHES, required=True)
     parser.add_argument("--output", type=Path, required=True, help="new isolated installation directory")
     parser.add_argument("--source", type=Path, help="an authorized Git checkout containing upstream v2.3.0")
-    parser.add_argument("--ue", type=Path, default=Path(os.environ.get(
-        "ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.3", help="installed Unreal Engine 5.3")
+    parser.add_argument("--ue", type=Path, help="installed Unreal Engine 5.3 (defaults to Epic Launcher location)")
     parser.add_argument("--ocean", type=Path, help="authorized local official Windows Ocean 2.3.0 package")
     parser.add_argument("--jobs", type=int, default=4, choices=range(1, 65), metavar="1-64")
     parser.add_argument("--compiler-version", type=version_argument)

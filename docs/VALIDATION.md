@@ -10,13 +10,28 @@ $both = Resolve-Path ../holoocean-sonar-drag
 & "$both/.venv/Scripts/python.exe" tests/engine/validate_sonar.py --package-root "$both/runtime/2.3.0/worlds/Ocean" --output sonar-drag-sonar.json
 & "$sonar/.venv/Scripts/python.exe" tests/engine/validate_drag.py --package-root "$sonar/runtime/2.3.0/worlds/Ocean" --expected-scale 0.01 --output sonar-drag-baseline.json
 & "$both/.venv/Scripts/python.exe" tests/engine/validate_drag.py --package-root "$both/runtime/2.3.0/worlds/Ocean" --output sonar-drag-physics.json
+& "$sonar/.venv/Scripts/python.exe" tests/engine/validate_sonar.py --package-root (Join-Path $env:LOCALAPPDATA 'holoocean/2.3.0/worlds/Ocean') --upstream-baseline --output stock-sonar.json
 ```
 
-The sonar test exercises static geometry, runtime updates, removal, repeat and regional rebuilds, and multiple sensors and agents. The physics test measures velocity changes against the expected quadratic drag. These describe the designed test coverage. Outcomes appear below as runs complete.
+The validation harness makes a writable copy of the specified package. Windows Job Objects bound the lifetime of each test worker and any descendant engine. The stock control does not depend on the patched rebuild API.
 
 ## Fresh evidence
 
-Engine verification is in progress. A stable release and DOI are pending the release checks.
+Both profiles built and installed independently on Windows 11 x64 on 2026-11-30. The toolchain was Unreal Engine 5.3.2, MSVC 14.36.32548 from Visual Studio 2022, Windows SDK 10.0.26100.0, Python 3.14.2 and NumPy 2.5.5. Both installer smoke tests confirmed an engine handshake, a finite pose and removal of a sentinel from the selected map's isolated cache.
+
+| Profile or control | Sonar checks | Drag checks | Executable SHA-256 |
+| --- | ---: | ---: | --- |
+| `sonar` | 66/66 | 66/66 at the original force scale | `5c7d3227e4f8ab29193302e5e64cc6666997bb8212d579c06be4d05a2d8bfc47` |
+| `sonar-drag` | 66/66 | 66/66 at the corrected force scale | `d18623c0057f980c3522b8751a43c62e8465d9542e1571ebfa7620323b08dd5e` |
+| Original Ocean 2.3.0 | 9/9 controls | — | `8c206c9cc05c640fb2efea6bd43bda33c585536ab16a931c55780855e7602253` |
+
+The sonar tests checked three sensors on two observers, an initial and a late-spawned buoyant agent, baked geometry against a rangefinder, axis-aligned boxes on cell boundaries, repeated regional rebuilds, untouched cache cells, and stale echoes after a reset. All six rebuilds in each profile produced valid observations at the advertised 21-tick deadline. The original engine detected baked geometry. An independent rangefinder detected the runtime-spawned prop that its three sonar sensors missed.
+
+The drag fixtures measured acceleration due to current and deceleration in still water, including signed X, Y and Z velocities, rotated vehicles, zero relative velocity, quadratic scaling and reference loads. At 60, 100 and 200 Hz the median observed-to-SI force ratio was approximately 0.0100000 for `sonar` and 1.0000000 for `sonar-drag`. At 100 Hz, a stationary HoveringAUV in a +X current of 0.4 m/s received approximately +0.287136 N with `sonar` and +28.713600 N with `sonar-drag`. Tests with other density, coefficient and area combinations cover the force equation at the source level. The native measurements use the stock HoveringAUV parameters.
+
+The [validation record](windows-validation.json) includes the exact build receipts, Git tree hashes, log hashes, Python dependency versions, sonar observations and drag statistics by update rate. The build receipts identify the checkout used to compile both profiles. Later commits updated documentation, archive handling and test process supervision. The patch bytes are identical to the digests in the receipts.
+
+Independent review covered force units and axes, octree pointer lifetime and worker scratch, regional invalidation, Git environment isolation, package provenance and public distribution scope. The known multi-world and collision-overlap limits are described in [technical details](TECHNICAL_DETAILS.md).
 
 ## Historical evidence
 

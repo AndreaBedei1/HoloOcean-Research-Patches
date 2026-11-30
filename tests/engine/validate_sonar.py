@@ -42,6 +42,16 @@ def sonar(name, hz, *, downward=False):
     }
 
 
+def rangefinder(name, *, downward=False):
+    return {
+        "sensor_type": "RangeFinderSensor",
+        "sensor_name": name,
+        "location": [OFFSET, 0, 0],
+        "rotation": [0, 90 if downward else 0, 0],
+        "configuration": {"LaserCount": 1, "LaserAngle": 0, "LaserMaxDistance": RANGE_MAX},
+    }
+
+
 def agent(name, location, sensors):
     return {
         "agent_name": name,
@@ -78,22 +88,22 @@ def near(echoes, expected, tolerance):
     return bool(np.any(np.abs(echoes - expected) <= tolerance))
 
 
-def validate_static(package, report):
+def validate_static(args, report):
     # A co-located independent visibility ray identifies the baked geometry range.
-    depth_ray = {
-        "sensor_type": "RangeFinderSensor",
-        "location": [OFFSET, 0, 0],
-        "rotation": [0, 90, 0],
-        "configuration": {"LaserCount": 1, "LaserAngle": 0, "LaserMaxDistance": RANGE_MAX},
-    }
     config = scenario(
         "SimpleUnderwater",
-        [agent("survey", [0, 0, DEPTH], [sonar("down", 10, downward=True), depth_ray])],
+        [
+            agent(
+                "survey",
+                [0, 0, DEPTH],
+                [sonar("down", 10, downward=True), rangefinder("ray", downward=True)],
+            )
+        ],
         0.12,
         ([-24, -24, -56], [24, 24, 4]),
     )
     observations = []
-    with engine(package, config, report) as env:
+    with engine(args.package_root, config, report, args.output) as env:
         for depth in (-5, -8, -12, -16, -20, -24, -28, -32, -36, -40, -44, -48):
             state = {}
             for _ in range(12):
@@ -103,7 +113,7 @@ def validate_static(package, report):
                     state = current
             if not state:
                 raise ValueError("The static-scene sonar did not produce a fresh capture")
-            ray = float(state["RangeFinderSensor"][0])
+            ray = float(state["ray"][0])
             echoes = ranges(state["down"])
             hit = RANGE_MIN <= ray < RANGE_MAX and near(echoes, ray, 0.3)
             observations.append(
@@ -130,6 +140,7 @@ class LiveScene:
             "starboard": [0.0, BOX_A[1] + 1.1, DEPTH],
             "target": TARGET,
         }
+        self.latest_ray_m = None
 
     def advance(self, ticks, sample_from=0):
         captures = {}
@@ -140,6 +151,9 @@ class LiveScene:
                 self.env.act(name, NO_THRUST)
             state = self.env.tick(publish=False)
             if tick >= sample_from:
+                ray = state["port"].get("ray")
+                if ray is not None:
+                    self.latest_ray_m = float(ray[0])
                 for name, sensors in SENSORS.items():
                     for sensor in sensors:
                         if sensor in state[name]:
@@ -206,27 +220,50 @@ def spawn_box(env, center):
     env.spawn_prop("box", location=center.tolist(), scale=0.5, sim_physics=False, material="steel")
 
 
-def validate_live(package, report):
+def validate_live(args, report):
     from holoocean.agents import AgentDefinition
 
+    package = args.package_root
+    port_sensors = [sonar("fast", 10), sonar("slow", 5)]
+    if args.upstream_baseline:
+        port_sensors.append(rangefinder("ray"))
     agents = [
-        agent("port", [0, BOX_A[1], DEPTH], [sonar("fast", 10), sonar("slow", 5)]),
+        agent("port", [0, BOX_A[1], DEPTH], port_sensors),
         agent("starboard", [0, BOX_A[1] + 1.1, DEPTH], [sonar("fast", 15)]),
         agent("target", TARGET, []),
     ]
     config = scenario("OpenWater", agents, 0.06, ([-40, -40, -20], [40, 40, 8]))
-    with engine(package, config, report) as env:
-        if not callable(getattr(env, "rebuild_sonar_octree", None)):
+    with engine(package, config, report, args.output) as env:
+        if not args.upstream_baseline and not callable(getattr(env, "rebuild_sonar_octree", None)):
             raise TypeError("Install the patched HoloOcean Python client for the live sonar tests")
         live = LiveScene(env, report)
         live.advance(24)
-        live.aim(TARGET[1])
-        live.observe("initial_agent_echo", 3.77, True, tolerance=0.45)
+        if not args.upstream_baseline:
+            live.aim(TARGET[1])
+            live.observe("initial_agent_echo", 3.77, True, tolerance=0.45)
         live.aim(BOX_A[1])
         live.observe("open_water_before_spawn", 3.0, False)
+        if args.upstream_baseline:
+            check(
+                report,
+                "independent_rangefinder_clear_before_runtime_spawn",
+                live.latest_ray_m == -1,
+                ray_range_m=live.latest_ray_m,
+            )
 
         spawn_box(env, BOX_A)
         live.observe("runtime_box_missing_before_full_rebuild", 3.0, False)
+        if args.upstream_baseline:
+            range_m = live.latest_ray_m
+            check(
+                report,
+                "independent_rangefinder_detects_sonar_invisible_runtime_box",
+                range_m is not None and abs(range_m - 3.0) <= 0.05,
+                ray_range_m=range_m,
+                expected_range_m=3.0,
+                range_tolerance_m=0.05,
+            )
+            return
         captures = live.rebuild("full_for_box_a")
         live.observe("runtime_box_visible_at_full_rebuild_deadline", 3.0, True, captures)
         live.aim(TARGET[1])
@@ -298,6 +335,7 @@ def validate_live(package, report):
 
 
 def validate(args, report):
+    report["upstream_baseline"] = args.upstream_baseline
     report["sensor_settings"] = {
         "ticks_per_sec": TPS,
         "range_min_m": RANGE_MIN,
@@ -306,9 +344,18 @@ def validate(args, report):
         "intensity_threshold": THRESHOLD,
     }
     report["rebuilds"] = {}
-    validate_static(args.package_root, report)
-    validate_live(args.package_root, report)
+    validate_static(args, report)
+    validate_live(args, report)
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_validation(cli(__doc__).parse_args(), validate))
+    parser = cli(__doc__)
+    parser.add_argument(
+        "--upstream-baseline",
+        action="store_true",
+        help="Witness the stock engine missing a runtime prop without using the rebuild API",
+    )
+    args = parser.parse_args()
+    raise SystemExit(
+        run_validation(args, validate, ["--upstream-baseline"] if args.upstream_baseline else [])
+    )

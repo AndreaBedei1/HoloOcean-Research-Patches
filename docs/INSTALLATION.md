@@ -11,7 +11,7 @@ Follow HoloOcean's access instructions to link GitHub and Epic, accept the invit
 Run this command from a committed checkout of the patch project. `--source` accepts an authorized Git checkout containing the exact upstream commit. With `--source` omitted, configure Git credentials for the official upstream URL. The installer verifies the remote tag before cloning. A source ZIP of upstream lacks the Git object needed for the exact-revision check.
 
 ```powershell
-python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source ../HoloOcean --ue 'C:\Program Files\Epic Games\UE_5.3'
+python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source ../HoloOcean --ue (Join-Path $env:ProgramFiles 'Epic Games/UE_5.3')
 ```
 
 Add `--ocean` for a differently located official package. UnrealBuildTool selects the compiler and SDK by default. Use `--compiler-version` and `--windows-sdk` to reproduce a specific toolchain and `--jobs` to set compiler concurrency. Use `--prepare-only` to verify the patched source tree without Unreal, cooked content, or an engine launch. Preparation and a full build each require a separate output directory.

@@ -1,0 +1,2300 @@
+{
+  "profiles": {
+    "sonar": {
+      "schema": 1,
+      "upstream_version": "2.3.0",
+      "upstream_commit": "49e70552dfd97273b7dfbe755fbe65d7738b24b7",
+      "patch_repository_version": "1.0.0",
+      "patch_repository_commit": "9573336de9c852c43395720cf60d60712f8bf692",
+      "profile": "sonar",
+      "patches": [
+        {
+          "id": "sonar-octree",
+          "sha256": "93252df7a741e879c00c746573c2a26394faf7c273d66e4ecf2e79970d9be8b4"
+        }
+      ],
+      "status": "installed",
+      "os": "Windows-11-10.0.26200-SP0",
+      "patched_git_tree": "909d4c182fd017c9e5dba50a6cdf5b3cafe33ad2",
+      "unreal_engine": {
+        "MajorVersion": 5,
+        "MinorVersion": 3,
+        "PatchVersion": 2,
+        "Changelist": 29314046,
+        "CompatibleChangelist": 27405482,
+        "IsLicenseeVersion": 0,
+        "IsPromotedBuild": 1,
+        "BranchName": "++UE5+Release-5.3"
+      },
+      "compiler": {
+        "visual_studio": "2022",
+        "msvc": "14.36.32548",
+        "windows_sdk": "10.0.26100.0"
+      },
+      "python_version": "3.14.2",
+      "python_client_version": "2.3.0",
+      "python_executable": ".venv/Scripts/python.exe",
+      "executable": "runtime/2.3.0/worlds/Ocean/Windows/Holodeck/Binaries/Win64/Holodeck.exe",
+      "executable_sha256": "5c7d3227e4f8ab29193302e5e64cc6666997bb8212d579c06be4d05a2d8bfc47",
+      "ocean_config_sha256": "f9830d1a259645a8671e26a614c5e8be8750afe7c0ccba4612ed84e01d660bcd",
+      "build_log_sha256": "606cf2068dbfc15b6ad9c9e1e8f7b8d08649ed5eeb0d78b6f418f19a497673f0",
+      "smoke": "passed",
+      "timestamp_utc": "2026-11-30T14:32:05.432599+00:00",
+      "smoke_log_sha256": "1f4d6d8ba5a89ecbffbff219a694cce1f8ca5222652741111099f85235020881",
+      "unreal_build_tool_log_sha256": "bb2d577f281be6c8c53b13ec59b87ed43c100209046b540fd15ab37799cfddd9",
+      "python_packages": [
+        "contourpy==1.4.0",
+        "cycler==0.12.1",
+        "fonttools==4.69.1",
+        "holoocean==2.3.0",
+        "kiwisolver==1.5.1",
+        "matplotlib==3.11.2",
+        "numpy==2.5.5",
+        "packaging==26.4",
+        "pillow==13.0.0",
+        "pip==25.3",
+        "pyparsing==3.3.3",
+        "python-dateutil==4.0.0",
+        "pywin32==312",
+        "scipy==1.18.1",
+        "tzdata==2026.6"
+      ],
+      "sonar_validation": {
+        "validation": "validate_sonar",
+        "engine_sha256": "5c7d3227e4f8ab29193302e5e64cc6666997bb8212d579c06be4d05a2d8bfc47",
+        "python_version": "3.14.2",
+        "package_version": "2.3.0",
+        "passed_checks": 66,
+        "worlds": [
+          "OpenWater",
+          "SimpleUnderwater"
+        ],
+        "duration_seconds": 57.674,
+        "upstream_baseline": false,
+        "rebuilds": {
+          "full_for_box_a": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.629,
+            "region_m": null
+          },
+          "regional_for_box_b": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.53,
+            "region_m": [
+              [
+                3.89,
+                -4.6,
+                -5.6
+              ],
+              [
+                5.09,
+                -3.4,
+                -4.4
+              ]
+            ]
+          },
+          "repeat_same_region": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.589,
+            "region_m": [
+              [
+                3.89,
+                -4.6,
+                -5.6
+              ],
+              [
+                5.09,
+                -3.4,
+                -4.4
+              ]
+            ]
+          },
+          "full_for_late_agent": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.54,
+            "region_m": null
+          },
+          "full_after_reset": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.598,
+            "region_m": null
+          },
+          "regional_for_moved_box": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.696,
+            "region_m": [
+              [
+                4.890000000000001,
+                -18.6,
+                -5.6
+              ],
+              [
+                6.09,
+                -17.4,
+                -4.4
+              ]
+            ]
+          }
+        },
+        "checks": {
+          "baked_static_echoes_match_independent_rangefinder": {
+            "passed": true,
+            "range_tolerance_m": 0.3,
+            "observations": [
+              {
+                "depth_m": -5,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -8,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -12,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -16,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -20,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -24,
+                "ray_range_m": 11.243886947631836,
+                "echo_ranges_m": [
+                  10.175,
+                  10.225,
+                  10.274999999999999,
+                  10.325000000000001,
+                  10.375,
+                  10.425,
+                  10.475,
+                  10.524999999999999,
+                  10.575000000000001,
+                  10.625,
+                  10.675,
+                  10.725,
+                  10.774999999999999,
+                  10.825000000000001,
+                  10.875,
+                  10.925,
+                  10.975,
+                  11.024999999999999,
+                  11.075000000000001,
+                  11.125,
+                  11.175,
+                  11.225,
+                  11.274999999999999,
+                  11.325000000000001,
+                  11.375,
+                  11.425,
+                  11.475,
+                  11.524999999999999,
+                  11.575000000000001,
+                  11.625,
+                  11.675,
+                  11.725,
+                  11.774999999999999,
+                  11.825000000000001,
+                  11.875,
+                  11.925,
+                  11.975
+                ],
+                "match": true
+              },
+              {
+                "depth_m": -28,
+                "ray_range_m": 7.243886947631836,
+                "echo_ranges_m": [
+                  6.625,
+                  6.675,
+                  6.724999999999999,
+                  6.7749999999999995,
+                  6.824999999999999,
+                  6.875,
+                  6.925,
+                  6.974999999999999,
+                  7.0249999999999995,
+                  7.074999999999999,
+                  7.125,
+                  7.175,
+                  7.224999999999999,
+                  7.2749999999999995,
+                  7.324999999999999,
+                  7.375,
+                  7.425,
+                  7.474999999999999,
+                  7.5249999999999995,
+                  7.574999999999999,
+                  7.625,
+                  7.675,
+                  7.724999999999999,
+                  7.7749999999999995,
+                  7.824999999999999,
+                  7.875,
+                  7.925,
+                  7.974999999999999,
+                  8.025
+                ],
+                "match": true
+              }
+            ]
+          },
+          "initial_agent_echo/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_echo/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_echo/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "open_water_before_spawn/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "open_water_before_spawn/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "open_water_before_spawn/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "second_box_missing_before_regional_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_missing_before_regional_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_missing_before_regional_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_visible_at_regional_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_regional_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_regional_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "regional_rebuild_preserves_unrelated_cell_files": {
+            "passed": true,
+            "preserved_cells": [
+              "384_1920_-216.json"
+            ]
+          },
+          "repeated_regional_rebuild_rewrites_touched_cell_files": {
+            "passed": true,
+            "touched_cells": [
+              "384_384_-216.json"
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "late_agent_missing_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_missing_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 9,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_missing_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_visible_at_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.7749999999999995,
+              4.824999999999999
+            ]
+          },
+          "late_agent_visible_at_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.7749999999999995,
+              4.824999999999999
+            ]
+          },
+          "late_agent_visible_at_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.875,
+              4.925,
+              4.975,
+              5.0249999999999995,
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995
+            ]
+          },
+          "first_box_cached_before_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "first_box_cached_before_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "first_box_cached_before_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "second_box_cached_before_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_cached_before_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_cached_before_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "late_agent_removed_by_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_removed_by_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_removed_by_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "stale_box_echo_after_reset_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "stale_box_echo_after_reset_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "stale_box_echo_after_reset_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "moved_box_missing_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_missing_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_missing_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_visible_at_new_range/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "moved_box_visible_at_new_range/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "moved_box_visible_at_new_range/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995,
+              5.324999999999999,
+              5.375,
+              5.425,
+              5.474999999999999,
+              5.574999999999999
+            ]
+          },
+          "original_box_range_stays_clear/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "original_box_range_stays_clear/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "original_box_range_stays_clear/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995,
+              5.324999999999999,
+              5.375,
+              5.425,
+              5.474999999999999,
+              5.574999999999999
+            ]
+          }
+        }
+      },
+      "drag_validation": {
+        "validation": "validate_drag",
+        "engine_sha256": "5c7d3227e4f8ab29193302e5e64cc6666997bb8212d579c06be4d05a2d8bfc47",
+        "python_version": "3.14.2",
+        "package_version": "2.3.0",
+        "passed_checks": 66,
+        "worlds": [
+          "SimpleUnderwater"
+        ],
+        "duration_seconds": 51.799,
+        "model": {
+          "mass_kg": 11.5,
+          "water_density_kg_m3": 997.0,
+          "drag_coefficient": 0.8,
+          "area_m2": 0.45,
+          "linear_damping_per_s": 1.0,
+          "gravity_m_s2": 9.8,
+          "expected_native_to_SI_ratio": 0.01,
+          "ticks_per_sec": [
+            60,
+            100,
+            200
+          ],
+          "drag_force_N": "-0.5 * density * Cd * area * |velocity-current| * (velocity-current)",
+          "reconstruction": "mass * (velocity_after / (1-damping*dt) - velocity_before) / dt - other_force",
+          "historical_reference_first_step_N_at_0_4_m_s": {
+            "upstream": 0.287136,
+            "corrected": 28.7136
+          }
+        },
+        "rates_hz": {
+          "60": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": 0.009496238972774925,
+            "ratio_median": 0.010000000363501339,
+            "ratio_max": 0.010005666798845984,
+            "max_vector_force_error_N": 2.2524696333903194e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 0.2871360111847457
+          },
+          "100": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": 0.009302633141957535,
+            "ratio_median": 0.010000000177578754,
+            "ratio_max": 0.015438807060879333,
+            "max_vector_force_error_N": 4.225680228375772e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 0.2871359865453959
+          },
+          "200": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": -0.009484305327024602,
+            "ratio_median": 0.010000001177271244,
+            "ratio_max": 0.0189890777131996,
+            "max_vector_force_error_N": 9.914435990832082e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 0.2871359766919596
+          }
+        }
+      }
+    },
+    "sonar-drag": {
+      "schema": 1,
+      "upstream_version": "2.3.0",
+      "upstream_commit": "49e70552dfd97273b7dfbe755fbe65d7738b24b7",
+      "patch_repository_version": "1.0.0",
+      "patch_repository_commit": "9573336de9c852c43395720cf60d60712f8bf692",
+      "profile": "sonar-drag",
+      "patches": [
+        {
+          "id": "sonar-octree",
+          "sha256": "93252df7a741e879c00c746573c2a26394faf7c273d66e4ecf2e79970d9be8b4"
+        },
+        {
+          "id": "drag-units",
+          "sha256": "00f1b30383f4f40544a44c8660b84c4ade31c25bf6409b0d662a21728ab488fa"
+        }
+      ],
+      "status": "installed",
+      "os": "Windows-11-10.0.26200-SP0",
+      "patched_git_tree": "830f9dd506aa2698ccae7c19aba2c3adb4ce8b50",
+      "unreal_engine": {
+        "MajorVersion": 5,
+        "MinorVersion": 3,
+        "PatchVersion": 2,
+        "Changelist": 29314046,
+        "CompatibleChangelist": 27405482,
+        "IsLicenseeVersion": 0,
+        "IsPromotedBuild": 1,
+        "BranchName": "++UE5+Release-5.3"
+      },
+      "compiler": {
+        "visual_studio": "2022",
+        "msvc": "14.36.32548",
+        "windows_sdk": "10.0.26100.0"
+      },
+      "python_version": "3.14.2",
+      "python_client_version": "2.3.0",
+      "python_executable": ".venv/Scripts/python.exe",
+      "executable": "runtime/2.3.0/worlds/Ocean/Windows/Holodeck/Binaries/Win64/Holodeck.exe",
+      "executable_sha256": "d18623c0057f980c3522b8751a43c62e8465d9542e1571ebfa7620323b08dd5e",
+      "ocean_config_sha256": "f9830d1a259645a8671e26a614c5e8be8750afe7c0ccba4612ed84e01d660bcd",
+      "build_log_sha256": "d62fd57f23d3b11ed126f220ed657b6d17eb1e56da13bc14d144f22cae65d86d",
+      "smoke": "passed",
+      "timestamp_utc": "2026-11-30T14:30:07.778118+00:00",
+      "smoke_log_sha256": "cf32f21046d59f7f01374c0fff1fb50ca799b82a71ca84315341923ef283be7d",
+      "unreal_build_tool_log_sha256": "ae449ecb14a8b02f256b760334d5fc5b98a7e5f695ef85ad6777a5340b825f06",
+      "python_packages": [
+        "contourpy==1.4.0",
+        "cycler==0.12.1",
+        "fonttools==4.69.1",
+        "holoocean==2.3.0",
+        "kiwisolver==1.5.1",
+        "matplotlib==3.11.2",
+        "numpy==2.5.5",
+        "packaging==26.4",
+        "pillow==13.0.0",
+        "pip==25.3",
+        "pyparsing==3.3.3",
+        "python-dateutil==4.0.0",
+        "pywin32==312",
+        "scipy==1.18.1",
+        "tzdata==2026.6"
+      ],
+      "sonar_validation": {
+        "validation": "validate_sonar",
+        "engine_sha256": "d18623c0057f980c3522b8751a43c62e8465d9542e1571ebfa7620323b08dd5e",
+        "python_version": "3.14.2",
+        "package_version": "2.3.0",
+        "passed_checks": 66,
+        "worlds": [
+          "OpenWater",
+          "SimpleUnderwater"
+        ],
+        "duration_seconds": 55.215,
+        "upstream_baseline": false,
+        "rebuilds": {
+          "full_for_box_a": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.574,
+            "region_m": null
+          },
+          "regional_for_box_b": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.714,
+            "region_m": [
+              [
+                3.89,
+                -4.6,
+                -5.6
+              ],
+              [
+                5.09,
+                -3.4,
+                -4.4
+              ]
+            ]
+          },
+          "repeat_same_region": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.619,
+            "region_m": [
+              [
+                3.89,
+                -4.6,
+                -5.6
+              ],
+              [
+                5.09,
+                -3.4,
+                -4.4
+              ]
+            ]
+          },
+          "full_for_late_agent": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.54,
+            "region_m": null
+          },
+          "full_after_reset": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.662,
+            "region_m": null
+          },
+          "regional_for_moved_box": {
+            "settle_ticks": 21,
+            "wall_seconds": 0.601,
+            "region_m": [
+              [
+                4.890000000000001,
+                -18.6,
+                -5.6
+              ],
+              [
+                6.09,
+                -17.4,
+                -4.4
+              ]
+            ]
+          }
+        },
+        "checks": {
+          "baked_static_echoes_match_independent_rangefinder": {
+            "passed": true,
+            "range_tolerance_m": 0.3,
+            "observations": [
+              {
+                "depth_m": -5,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -8,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -12,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -16,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -20,
+                "ray_range_m": -1.0,
+                "echo_ranges_m": [],
+                "match": false
+              },
+              {
+                "depth_m": -24,
+                "ray_range_m": 11.243886947631836,
+                "echo_ranges_m": [
+                  10.175,
+                  10.225,
+                  10.274999999999999,
+                  10.325000000000001,
+                  10.375,
+                  10.425,
+                  10.475,
+                  10.524999999999999,
+                  10.575000000000001,
+                  10.625,
+                  10.675,
+                  10.725,
+                  10.774999999999999,
+                  10.825000000000001,
+                  10.875,
+                  10.925,
+                  10.975,
+                  11.024999999999999,
+                  11.075000000000001,
+                  11.125,
+                  11.175,
+                  11.225,
+                  11.274999999999999,
+                  11.325000000000001,
+                  11.375,
+                  11.425,
+                  11.475,
+                  11.524999999999999,
+                  11.575000000000001,
+                  11.625,
+                  11.675,
+                  11.725,
+                  11.774999999999999,
+                  11.825000000000001,
+                  11.875,
+                  11.925,
+                  11.975
+                ],
+                "match": true
+              },
+              {
+                "depth_m": -28,
+                "ray_range_m": 7.243886947631836,
+                "echo_ranges_m": [
+                  6.625,
+                  6.675,
+                  6.724999999999999,
+                  6.7749999999999995,
+                  6.824999999999999,
+                  6.875,
+                  6.925,
+                  6.974999999999999,
+                  7.0249999999999995,
+                  7.074999999999999,
+                  7.125,
+                  7.175,
+                  7.224999999999999,
+                  7.2749999999999995,
+                  7.324999999999999,
+                  7.375,
+                  7.425,
+                  7.474999999999999,
+                  7.5249999999999995,
+                  7.574999999999999,
+                  7.625,
+                  7.675,
+                  7.724999999999999,
+                  7.7749999999999995,
+                  7.824999999999999,
+                  7.875,
+                  7.925,
+                  7.974999999999999,
+                  8.025
+                ],
+                "match": true
+              }
+            ]
+          },
+          "initial_agent_echo/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_echo/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_echo/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "open_water_before_spawn/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "open_water_before_spawn/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "open_water_before_spawn/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_missing_before_full_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "runtime_box_visible_at_full_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "initial_agent_preserved_after_full_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "second_box_missing_before_regional_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_missing_before_regional_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_missing_before_regional_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_box_visible_at_regional_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_regional_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_regional_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_visible_at_repeated_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "regional_rebuild_preserves_unrelated_cell_files": {
+            "passed": true,
+            "preserved_cells": [
+              "384_1920_-216.json"
+            ]
+          },
+          "repeated_regional_rebuild_rewrites_touched_cell_files": {
+            "passed": true,
+            "touched_cells": [
+              "384_384_-216.json"
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "unrelated_box_echo_preserved_after_regional_rebuilds/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "late_agent_missing_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_missing_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 9,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_missing_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_visible_at_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.7749999999999995,
+              4.824999999999999
+            ]
+          },
+          "late_agent_visible_at_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.7749999999999995,
+              4.824999999999999
+            ]
+          },
+          "late_agent_visible_at_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.875,
+              4.925,
+              4.975,
+              5.0249999999999995,
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995
+            ]
+          },
+          "first_box_cached_before_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "first_box_cached_before_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "first_box_cached_before_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "second_box_cached_before_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_cached_before_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.9749999999999996,
+              4.025
+            ]
+          },
+          "second_box_cached_before_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999,
+              4.375,
+              4.424999999999999,
+              4.475,
+              4.574999999999999
+            ]
+          },
+          "late_agent_removed_by_reset/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_removed_by_reset/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "late_agent_removed_by_reset/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 4.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "stale_box_echo_after_reset_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "stale_box_echo_after_reset_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 7,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              2.9749999999999996
+            ]
+          },
+          "stale_box_echo_after_reset_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 11,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.0749999999999993,
+              3.1249999999999996,
+              3.175,
+              3.2249999999999996,
+              3.275,
+              3.3249999999999993,
+              3.3749999999999996,
+              3.425,
+              3.4749999999999996,
+              3.525,
+              3.5749999999999993,
+              3.6249999999999996
+            ]
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/port/slow": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "removed_box_echo_cleared_at_rebuild_deadline/starboard/fast": {
+            "passed": true,
+            "capture_tick": 21,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "second_removed_box_echo_cleared/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 4.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.775,
+              3.8249999999999993
+            ]
+          },
+          "scenario_agent_echo_after_reset_and_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 3.77,
+            "range_tolerance_m": 0.45,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              3.8749999999999996,
+              3.925,
+              3.9749999999999996,
+              4.025,
+              4.074999999999999,
+              4.125,
+              4.175,
+              4.225,
+              4.275,
+              4.324999999999999
+            ]
+          },
+          "moved_box_missing_before_rebuild/port/fast": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_missing_before_rebuild/port/slow": {
+            "passed": true,
+            "capture_tick": 10,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_missing_before_rebuild/starboard/fast": {
+            "passed": true,
+            "capture_tick": 12,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": []
+          },
+          "moved_box_visible_at_new_range/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "moved_box_visible_at_new_range/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "moved_box_visible_at_new_range/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 5.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": true,
+            "echo_ranges_m": [
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995,
+              5.324999999999999,
+              5.375,
+              5.425,
+              5.474999999999999,
+              5.574999999999999
+            ]
+          },
+          "original_box_range_stays_clear/port/fast": {
+            "passed": true,
+            "capture_tick": 19,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "original_box_range_stays_clear/port/slow": {
+            "passed": true,
+            "capture_tick": 16,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.0249999999999995
+            ]
+          },
+          "original_box_range_stays_clear/starboard/fast": {
+            "passed": true,
+            "capture_tick": 20,
+            "range_m": 3.0,
+            "range_tolerance_m": 0.3,
+            "expected_echo": false,
+            "echo_ranges_m": [
+              5.074999999999999,
+              5.125,
+              5.175,
+              5.224999999999999,
+              5.2749999999999995,
+              5.324999999999999,
+              5.375,
+              5.425,
+              5.474999999999999,
+              5.574999999999999
+            ]
+          }
+        }
+      },
+      "drag_validation": {
+        "validation": "validate_drag",
+        "engine_sha256": "d18623c0057f980c3522b8751a43c62e8465d9542e1571ebfa7620323b08dd5e",
+        "python_version": "3.14.2",
+        "package_version": "2.3.0",
+        "passed_checks": 66,
+        "worlds": [
+          "SimpleUnderwater"
+        ],
+        "duration_seconds": 52.798,
+        "model": {
+          "mass_kg": 11.5,
+          "water_density_kg_m3": 997.0,
+          "drag_coefficient": 0.8,
+          "area_m2": 0.45,
+          "linear_damping_per_s": 1.0,
+          "gravity_m_s2": 9.8,
+          "expected_native_to_SI_ratio": 1.0,
+          "ticks_per_sec": [
+            60,
+            100,
+            200
+          ],
+          "drag_force_N": "-0.5 * density * Cd * area * |velocity-current| * (velocity-current)",
+          "reconstruction": "mass * (velocity_after / (1-damping*dt) - velocity_before) / dt - other_force",
+          "historical_reference_first_step_N_at_0_4_m_s": {
+            "upstream": 0.287136,
+            "corrected": 28.7136
+          }
+        },
+        "rates_hz": {
+          "60": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": 0.9990312630994733,
+            "ratio_median": 1.000000070246956,
+            "ratio_max": 1.0000615830782085,
+            "max_vector_force_error_N": 2.2524696333903194e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 28.713602017043
+          },
+          "100": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": 0.9999836248024175,
+            "ratio_median": 1.0000000149735193,
+            "ratio_max": 1.0022617427184926,
+            "max_vector_force_error_N": 2.8766806983841196e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 28.713600277298628
+          },
+          "200": {
+            "cases": 22,
+            "samples": 84,
+            "ratio_min": 0.9836473469195292,
+            "ratio_median": 1.0000000723659992,
+            "ratio_max": 1.0023888425238747,
+            "max_vector_force_error_N": 7.241669874247236e-05,
+            "first_step_positive_x_current_reference_force_N": 28.713600000000003,
+            "first_step_positive_x_current_observed_force_N": 28.713598341947826
+          }
+        }
+      }
+    }
+  },
+  "stock_sonar_control": {
+    "validation": "validate_sonar",
+    "engine_sha256": "8c206c9cc05c640fb2efea6bd43bda33c585536ab16a931c55780855e7602253",
+    "python_version": "3.14.2",
+    "package_version": "2.3.0",
+    "passed_checks": 9,
+    "worlds": [
+      "OpenWater",
+      "SimpleUnderwater"
+    ],
+    "duration_seconds": 39.721,
+    "upstream_baseline": true,
+    "rebuilds": {},
+    "checks": {
+      "baked_static_echoes_match_independent_rangefinder": {
+        "passed": true,
+        "range_tolerance_m": 0.3,
+        "observations": [
+          {
+            "depth_m": -5,
+            "ray_range_m": -1.0,
+            "echo_ranges_m": [],
+            "match": false
+          },
+          {
+            "depth_m": -8,
+            "ray_range_m": -1.0,
+            "echo_ranges_m": [],
+            "match": false
+          },
+          {
+            "depth_m": -12,
+            "ray_range_m": -1.0,
+            "echo_ranges_m": [],
+            "match": false
+          },
+          {
+            "depth_m": -16,
+            "ray_range_m": -1.0,
+            "echo_ranges_m": [],
+            "match": false
+          },
+          {
+            "depth_m": -20,
+            "ray_range_m": -1.0,
+            "echo_ranges_m": [],
+            "match": false
+          },
+          {
+            "depth_m": -24,
+            "ray_range_m": 11.243886947631836,
+            "echo_ranges_m": [
+              10.175,
+              10.225,
+              10.274999999999999,
+              10.325000000000001,
+              10.375,
+              10.425,
+              10.475,
+              10.524999999999999,
+              10.575000000000001,
+              10.625,
+              10.675,
+              10.725,
+              10.774999999999999,
+              10.825000000000001,
+              10.875,
+              10.925,
+              10.975,
+              11.024999999999999,
+              11.075000000000001,
+              11.125,
+              11.175,
+              11.225,
+              11.274999999999999,
+              11.325000000000001,
+              11.375,
+              11.425,
+              11.475,
+              11.524999999999999,
+              11.575000000000001,
+              11.625,
+              11.675,
+              11.725,
+              11.774999999999999,
+              11.825000000000001,
+              11.875,
+              11.925,
+              11.975
+            ],
+            "match": true
+          },
+          {
+            "depth_m": -28,
+            "ray_range_m": 7.243886947631836,
+            "echo_ranges_m": [
+              6.625,
+              6.675,
+              6.724999999999999,
+              6.7749999999999995,
+              6.824999999999999,
+              6.875,
+              6.925,
+              6.974999999999999,
+              7.0249999999999995,
+              7.074999999999999,
+              7.125,
+              7.175,
+              7.224999999999999,
+              7.2749999999999995,
+              7.324999999999999,
+              7.375,
+              7.425,
+              7.474999999999999,
+              7.5249999999999995,
+              7.574999999999999,
+              7.625,
+              7.675,
+              7.724999999999999,
+              7.7749999999999995,
+              7.824999999999999,
+              7.875,
+              7.925,
+              7.974999999999999,
+              8.025
+            ],
+            "match": true
+          }
+        ]
+      },
+      "open_water_before_spawn/port/fast": {
+        "passed": true,
+        "capture_tick": 10,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "open_water_before_spawn/port/slow": {
+        "passed": true,
+        "capture_tick": 7,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "open_water_before_spawn/starboard/fast": {
+        "passed": true,
+        "capture_tick": 11,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "independent_rangefinder_clear_before_runtime_spawn": {
+        "passed": true,
+        "ray_range_m": -1.0
+      },
+      "runtime_box_missing_before_full_rebuild/port/fast": {
+        "passed": true,
+        "capture_tick": 10,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "runtime_box_missing_before_full_rebuild/port/slow": {
+        "passed": true,
+        "capture_tick": 7,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "runtime_box_missing_before_full_rebuild/starboard/fast": {
+        "passed": true,
+        "capture_tick": 11,
+        "range_m": 3.0,
+        "range_tolerance_m": 0.3,
+        "expected_echo": false,
+        "echo_ranges_m": []
+      },
+      "independent_rangefinder_detects_sonar_invisible_runtime_box": {
+        "passed": true,
+        "ray_range_m": 3.0,
+        "expected_range_m": 3.0,
+        "range_tolerance_m": 0.05
+      }
+    }
+  }
+}

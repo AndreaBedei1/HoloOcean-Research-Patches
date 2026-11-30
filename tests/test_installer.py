@@ -120,6 +120,12 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.files["sonar"].read_bytes(), b"patched\n")
         self.assertFalse((self.root / "foreign-index").exists())
 
+    def test_exported_revision_does_not_require_a_git_checkout(self):
+        (self.root / "release-revision.txt").write_text(self.base + "\n", encoding="ascii")
+        with patch("install.ROOT", self.root), patch("install.git") as git:
+            self.assertEqual(install.patch_revision(), self.base)
+            git.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

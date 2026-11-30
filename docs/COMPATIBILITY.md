@@ -4,7 +4,7 @@
 | --- | --- |
 | HoloOcean | Official private GitHub tag `v2.3.0`, commit `49e70552dfd97273b7dfbe755fbe65d7738b24b7` |
 | Engine and package | Epic Launcher Unreal 5.3, Win64 Development target, authorized Windows Ocean 2.3.0 package |
-| Python | Patched 2.3.0 client from the same source tree, Python 3.11 or newer, NumPy 2 or newer |
+| Python | Patched client from the same source tree, Python 3.11 or newer and NumPy 2 or newer. Native validation used Python 3.14.2 and NumPy 2.5.5. |
 | Linux | Source CI can run without Unreal. The Linux engine, installation, and simulation remain unverified. |
 | Unreal Editor | Runtime validation uses an isolated packaged process. Multi-world PIE is unsupported because upstream keeps octree state process-wide. |
 

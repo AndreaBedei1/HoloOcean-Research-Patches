@@ -57,7 +57,7 @@ def check(report, name, passed, **details):
 
 
 @contextmanager
-def engine(package, scenario, report):
+def engine(package, scenario, report, report_path):
     from holoocean.environments import HoloOceanEnvironment
 
     config = package_config(package)
@@ -76,16 +76,24 @@ def engine(package, scenario, report):
             window_size=(128, 128),
         )
         process = env._world_process
-        report["engines"].append({"world": scenario["world"], "uuid": session, "pid": process.pid})
+        identity = {"world": scenario["world"], "uuid": session, "pid": process.pid}
+        report["engines"].append(identity)
         print(f"Engine PID {process.pid}, world {scenario['world']}", flush=True)
         yield env
+        write_report(report_path, report)
     finally:
         env.__on_exit__()
+        if hasattr(env, "_world_process"):
+            print(f"Stopped engine PID {env._world_process.pid}", flush=True)
 
 
 def write_report(path, report):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    data = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        stream.write(data)
+    temporary.replace(path)
 
 
 @contextmanager
@@ -104,10 +112,49 @@ def scratch_directory(parent):
             directory.cleanup()
 
 
+def run_worker(command, cwd, environment, timeout):
+    import win32api
+    import win32con
+    import win32job
+
+    job = win32job.CreateJobObject(None, "")
+    worker = None
+    try:
+        limits = win32job.QueryInformationJobObject(job, win32job.JobObjectExtendedLimitInformation)
+        limits["BasicLimitInformation"]["LimitFlags"] |= win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        win32job.SetInformationJobObject(job, win32job.JobObjectExtendedLimitInformation, limits)
+        worker = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.PIPE, bufsize=0)
+        handle = win32api.OpenProcess(
+            win32con.PROCESS_SET_QUOTA | win32con.PROCESS_TERMINATE, False, worker.pid
+        )
+        try:
+            win32job.AssignProcessToJobObject(job, handle)
+        finally:
+            handle.Close()
+        # The worker cannot launch an engine until the supervisor owns its process tree.
+        worker.stdin.write(b"G")
+        worker.stdin.close()
+        result = worker.wait(timeout=timeout)
+        return result, f"worker exit code {result}"
+    except subprocess.TimeoutExpired:
+        return 1, f"worker timed out after {timeout:g} seconds"
+    finally:
+        job.Close()
+        if worker is not None:
+            worker.stdin.close()
+            try:
+                worker.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                worker.kill()
+                worker.wait(timeout=10)
+
+
 def run_validation(args, validate, extra_args=()):
     args.package_root = args.package_root.resolve()
     args.output = args.output.resolve()
     if args.worker:
+        if sys.stdin.buffer.read(1) != b"G":
+            return 1
         report = {
             "validation": Path(sys.argv[0]).stem,
             "python_version": sys.version.split()[0],
@@ -169,32 +216,22 @@ def run_validation(args, validate, extra_args=()):
             str(report),
             *extra_args,
         ]
-        worker = subprocess.Popen(command, cwd=tmp, env=environment)
-        try:
-            result = worker.wait(timeout=args.timeout)
-            status = f"worker exit code {result}"
-        except subprocess.TimeoutExpired:
-            result = 1
-            status = f"worker timed out after {args.timeout:g} seconds"
-        finally:
-            if worker.poll() is None:
-                subprocess.run(
-                    ["taskkill", "/PID", str(worker.pid), "/T", "/F"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=20,
-                    check=False,
-                )
-                if worker.poll() is None:
-                    worker.kill()
-                worker.wait(timeout=10)
+        result, status = run_worker(command, tmp, environment, args.timeout)
         if report.is_file():
             data = json.loads(report.read_text(encoding="utf-8"))
+            if "all_passed" not in data:
+                data["all_passed"] = False
+                data["error"] = f"Validation ended after a checkpoint ({status})."
+            elif data["all_passed"] and result:
+                data["all_passed"] = False
+                data["error"] = f"Validation worker failed after saving its report ({status})."
         else:
             data = {
                 "all_passed": False,
                 "error": f"Validation ended without a report ({status}).",
             }
+        if data.get("error"):
+            print(data["error"], file=sys.stderr, flush=True)
         data["wall_seconds"] = round(time.monotonic() - started, 3)
         write_report(args.output, data)
         return result if data["all_passed"] else 1
