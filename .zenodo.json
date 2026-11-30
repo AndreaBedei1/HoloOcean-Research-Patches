@@ -1,0 +1,10 @@
+{
+  "title": "HoloOcean-Research-Patches",
+  "description": "Source patches, a Windows installer, and reproducibility checks for the sonar octree and quadratic drag in HoloOcean 2.3.0 with Unreal Engine 5.3.",
+  "creators": [{"name": "Bedei, Andrea"}],
+  "version": "1.0.0",
+  "license": "mit",
+  "access_right": "open",
+  "upload_type": "software",
+  "keywords": ["HoloOcean", "underwater robotics", "sonar", "hydrodynamics", "reproducibility"]
+}

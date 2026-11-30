@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite the exact commit or the version DOI when available. Record the installation profile and executable hash."
+title: HoloOcean-Research-Patches
+authors:
+  - given-names: Andrea
+    family-names: Bedei
+version: 1.0.0
+type: software
+license: MIT
+repository-code: "https://github.com/AndreaBedei1/HoloOcean-Research-Patches"
