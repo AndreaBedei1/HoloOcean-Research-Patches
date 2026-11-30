@@ -38,7 +38,15 @@ def main(binary):
         env.__init__(binary_path=str(binary), scenario=scenario, uuid=str(uuid4()),
                      window_size=(180, 320), ticks_per_sec=60, frames_per_sec=False,
                      pre_start_steps=20, show_viewport=False, verbose=True)
+        # This scenario has no sonar or existing cache. The command must remove
+        # a file from the isolated world cache, which an unpatched engine cannot do.
+        cache = binary.parents[2] / "Octrees/SimpleUnderwater/min10_max160"
+        cache.mkdir(parents=True, exist_ok=True)
+        sentinel = cache / "smoke-sentinel.json"
+        sentinel.write_text("{}", encoding="ascii")
         state = env.tick(num_ticks=env.rebuild_sonar_octree())
+        if sentinel.exists():
+            raise RuntimeError("The engine did not invalidate the isolated sonar cache")
         pose = np.asarray(state["PoseSensor"])
         if pose.shape != (4, 4) or not np.isfinite(pose).all():
             raise RuntimeError("The engine did not produce a finite pose matrix")

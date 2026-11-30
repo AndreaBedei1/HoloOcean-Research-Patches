@@ -1,8 +1,10 @@
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import install
@@ -79,10 +81,25 @@ class InstallerTests(unittest.TestCase):
         output = self.root / "new-install"
         output.mkdir()
         requested = {"profile": "sonar", "patches": ["fixture"]}
-        exe = output / "Holodeck.exe"
+        ocean = output / "runtime/2.3.0/worlds/Ocean"
+        exe = ocean / install.OCEAN_EXE
+        exe.parent.mkdir(parents=True)
         exe.write_bytes(b"built")
-        manifest = dict(requested, status="installed", executable="Holodeck.exe",
-                        executable_sha256=hashlib.sha256(b"built").hexdigest())
+        config = dict(name="Ocean", version="2.3.0", platform="Windows",
+                      path=install.OCEAN_EXE.with_suffix("").as_posix())
+        config_path = ocean / "config.json"
+        config_path.write_text(json.dumps(config), encoding="utf-8")
+        for path in install.OCEAN_PAKS:
+            pak = ocean / path
+            pak.parent.mkdir(parents=True, exist_ok=True)
+            pak.touch()
+        python = output / ".venv/Scripts/python.exe"
+        python.parent.mkdir(parents=True)
+        python.touch()
+        manifest = dict(requested, status="installed", executable=exe.relative_to(output).as_posix(),
+                        python_executable=python.relative_to(output).as_posix(),
+                        executable_sha256=hashlib.sha256(b"built").hexdigest(),
+                        ocean_config_sha256=install.sha256(config_path))
         (output / "provenance.json").write_text(json.dumps(manifest), encoding="utf-8")
         self.assertEqual(install.existing_install(output, requested, "installed"), manifest)
         with self.assertRaisesRegex(ValueError, "profile or revision"):
@@ -90,6 +107,18 @@ class InstallerTests(unittest.TestCase):
         exe.write_bytes(b"tampered")
         with self.assertRaisesRegex(ValueError, "executable hash"):
             install.existing_install(output, requested, "installed")
+        exe.write_bytes(b"built")
+        (ocean / install.OCEAN_PAKS[-1]).unlink()
+        with self.assertRaisesRegex(ValueError, "Incomplete Ocean"):
+            install.existing_install(output, requested, "installed")
+
+    def test_inherited_git_environment_cannot_redirect_install(self):
+        inherited = dict(os.environ, GIT_DIR=str(self.root / "missing.git"),
+                         GIT_WORK_TREE=str(self.root), GIT_INDEX_FILE=str(self.root / "foreign-index"))
+        with patch("install.os.environ", inherited):
+            install.apply_profile(self.repo, self.base, [self.patches["sonar"]])
+        self.assertEqual(self.files["sonar"].read_bytes(), b"patched\n")
+        self.assertFalse((self.root / "foreign-index").exists())
 
 
 if __name__ == "__main__":

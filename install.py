@@ -21,6 +21,18 @@ VERSION = "2.3.0"
 PROJECT_VERSION = "1.0.0"
 PROFILE_PATCHES = {"sonar": ("sonar-octree",), "sonar-drag": ("sonar-octree", "drag-units")}
 OCEAN_EXE = Path("Windows/Holodeck/Binaries/Win64/Holodeck.exe")
+OCEAN_PAKS = tuple(Path("Windows/Holodeck/Content/Paks") / name for name in (
+    "global.ucas", "global.utoc", "Holodeck-Windows.pak",
+    "Holodeck-Windows.ucas", "Holodeck-Windows.utoc",
+))
+RUNTIME_OCEAN = Path("runtime") / VERSION / "worlds/Ocean"
+VENV_PYTHON = Path(".venv/Scripts/python.exe")
+GIT_LOCAL_VARS = {
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CONFIG", "GIT_CONFIG_PARAMETERS",
+    "GIT_CONFIG_COUNT", "GIT_OBJECT_DIRECTORY", "GIT_DIR", "GIT_WORK_TREE",
+    "GIT_IMPLICIT_WORK_TREE", "GIT_GRAFT_FILE", "GIT_INDEX_FILE", "GIT_REPLACE_REF_BASE",
+    "GIT_PREFIX", "GIT_SHALLOW_FILE", "GIT_COMMON_DIR",
+}
 
 
 def sha256(path):
@@ -28,8 +40,14 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def git_env():
+    env = {key: value for key, value in os.environ.items() if key not in GIT_LOCAL_VARS}
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return env
+
+
 def git(source, *args, env=None):
-    return subprocess.check_output(["git", *args], cwd=source, env=env).decode(
+    return subprocess.check_output(["git", *args], cwd=source, env=env or git_env()).decode(
         "utf-8", errors="replace"
     ).strip()
 
@@ -48,7 +66,7 @@ def apply_profile(source, revision, patches):
         if git(source, "diff", "--name-only") or git(source, "ls-files", "--others", "--exclude-standard"):
             raise ValueError("Upstream working tree contains unstaged or untracked changes")
     with tempfile.TemporaryDirectory() as temp:
-        env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"))
+        env = dict(git_env(), GIT_INDEX_FILE=str(Path(temp) / "index"))
         git(source, "read-tree", revision, env=env)
         git(source, "apply", "--cached", "--whitespace=nowarn", *patch_files, env=env)
         expected_tree = git(source, "write-tree", env=env)
@@ -68,7 +86,7 @@ def validate_ocean(ocean):
                 "path": OCEAN_EXE.with_suffix("").as_posix()}
     if not all(config.get(key) == value for key, value in expected.items()):
         raise ValueError("Expected an official Windows Ocean 2.3.0 package and executable path")
-    for relative in (OCEAN_EXE, Path("Windows/Holodeck/Content/Paks/Holodeck-Windows.ucas")):
+    for relative in (OCEAN_EXE, *OCEAN_PAKS):
         if not (ocean / relative).is_file():
             raise ValueError(f"Incomplete Ocean 2.3.0 package: missing {relative}")
 
@@ -81,16 +99,26 @@ def existing_install(output, request, expected_status):
     if data.get("status") != expected_status or any(data.get(key) != value for key, value in request.items()):
         raise ValueError("Existing output has a different profile or revision, or is incomplete")
     if expected_status == "installed":
-        exe = output / data["executable"]
-        if not exe.resolve().is_relative_to(output.resolve()) or not exe.is_file():
+        ocean = output / RUNTIME_OCEAN
+        exe = ocean / OCEAN_EXE
+        if (data["executable"] != exe.relative_to(output).as_posix()
+                or not exe.resolve().is_relative_to(output.resolve()) or not exe.is_file()):
             raise ValueError("Installed executable path is missing or outside the installation")
         if sha256(exe) != data["executable_sha256"]:
             raise ValueError("Installed executable hash does not match provenance")
-        if "python_executable" in data and not (output / data["python_executable"]).is_file():
+        python = output / VENV_PYTHON
+        if (data["python_executable"] != VENV_PYTHON.as_posix()
+                or not python.resolve().is_relative_to(output.resolve()) or not python.is_file()):
             raise ValueError("Installed Python environment is missing")
+        validate_ocean(ocean)
+        if sha256(ocean / "config.json") != data["ocean_config_sha256"]:
+            raise ValueError("Installed Ocean config hash does not match provenance")
     if expected_status == "prepared":
         source = output / "source"
-        if git(source, "write-tree") != data["patched_git_tree"] or git(source, "diff", "--name-only"):
+        if (git(source, "rev-parse", "HEAD") != data["upstream_commit"]
+                or git(source, "write-tree") != data["patched_git_tree"]
+                or git(source, "diff", "--name-only")
+                or git(source, "ls-files", "--others", "--exclude-standard")):
             raise ValueError("Prepared checkout does not match the recorded patched tree")
     return data
 
@@ -210,15 +238,15 @@ def install(args):
         clone += ["--no-hardlinks", str(upstream)]
     else:
         clone += ["--depth", "1", "--single-branch", "--branch", UPSTREAM_TAG, UPSTREAM_URL]
-    logged([*clone, str(source)], logs / "clone.log", output)
+    logged([*clone, str(source)], logs / "clone.log", output, git_env())
     git(source, "checkout", "--detach", UPSTREAM_REVISION)
     data["patched_git_tree"] = apply_profile(source, UPSTREAM_REVISION, patches)
     provenance(output, data)
     if not args.prepare_only:
         runtime = output / "runtime"
-        destination = runtime / VERSION / "worlds/Ocean"
-        python = output / ".venv/Scripts/python.exe"
-        env = {key: value for key, value in os.environ.items() if key not in ("PYTHONHOME", "PYTHONPATH")}
+        destination = output / RUNTIME_OCEAN
+        python = output / VENV_PYTHON
+        env = {key: value for key, value in git_env().items() if key not in ("PYTHONHOME", "PYTHONPATH")}
         env["HOLODECKPATH"] = str(runtime)
         env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
         env["DOTNET_NOLOGO"] = "1"
@@ -254,7 +282,7 @@ def install(args):
             python_executable=python.relative_to(output).as_posix(),
             executable=exe.relative_to(output).as_posix(),
             executable_sha256=sha256(exe),
-            ocean_config_sha256=sha256(ocean / "config.json"),
+            ocean_config_sha256=sha256(destination / "config.json"),
             build_log_sha256=sha256(logs / "build.log"),
         )
         provenance(output, data)
@@ -279,7 +307,7 @@ def main():
     parser.add_argument("--ue", type=Path, default=Path(os.environ.get(
         "ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.3", help="installed Unreal Engine 5.3")
     parser.add_argument("--ocean", type=Path, help="authorized local official Windows Ocean 2.3.0 package")
-    parser.add_argument("--jobs", type=int, default=8, choices=range(1, 65), metavar="1-64")
+    parser.add_argument("--jobs", type=int, default=4, choices=range(1, 65), metavar="1-64")
     parser.add_argument("--compiler-version", type=version_argument)
     parser.add_argument("--windows-sdk", type=version_argument)
     parser.add_argument("--prepare-only", action="store_true", help="apply patches without building")
