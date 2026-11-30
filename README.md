@@ -1,5 +1,7 @@
 # HoloOcean-Research-Patches
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24687594.svg)](https://doi.org/10.5281/zenodo.24687594)
+
 Source patches and a Windows installer for underwater robotics research in HoloOcean **2.3.0** with Unreal Engine **5.3**. Both profiles let a running simulation rebuild its sonar octree after geometry changes. The second profile also corrects the units of HoloOcean's built-in quadratic drag.
 
 | Profile | Sonar octree | Quadratic drag |
@@ -41,4 +43,6 @@ Omit `region` for a full rebuild. Region coordinates are in client-world metres 
 
 Run `python -m unittest discover -s tests -v` for the public source checks. The real-engine commands and test coverage are in [validation](docs/VALIDATION.md). See [compatibility](docs/COMPATIBILITY.md) for environment limits, [reproducibility](docs/REPRODUCIBILITY.md) for what to retain, and the [migration guide](docs/MIGRATION.md) for project-specific changes.
 
-Cite Bedei, Andrea, *HoloOcean-Research-Patches*, with the exact Git commit or version DOI once available. Include the profile and executable SHA-256 in experimental methods. The [citation metadata](CITATION.cff) records the software title and author. Cite HoloOcean separately where appropriate. [HoloOcean publications](https://byu-holoocean.github.io/holoocean-docs/v2.3.0/).
+Cite Bedei, A. (2026). *HoloOcean-Research-Patches* (v1.0.0). Zenodo. Use the version DOI for experiments and the concept DOI for the software series. Record the profile and executable SHA-256 in experimental methods. [GitHub release](https://github.com/AndreaBedei1/HoloOcean-Research-Patches/releases/tag/v1.0.0) · [Version DOI](https://doi.org/10.5281/zenodo.24687594) · [Concept DOI](https://doi.org/10.5281/zenodo.24687593) · [Citation metadata](CITATION.cff).
+
+Cite HoloOcean separately where appropriate. [HoloOcean publications](https://byu-holoocean.github.io/holoocean-docs/v2.3.0/).

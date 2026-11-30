@@ -108,4 +108,4 @@ HoloBathymetry (local PointsSonar project, revision `914f4d7610de3224e6f5346ffd4
 
 ## Cite the exact installation
 
-For new work, cite [CITATION.cff](../CITATION.cff) and the upstream simulator, and record the patch revision, profile, upstream revision, Unreal and Python versions, executable SHA-256, world/package, tick rate, and downstream configuration and revision. Archive the installation's `provenance.json` with the experiment metadata. Until a version DOI is minted, cite the patch commit's permanent GitHub URL. After publication, cite the version DOI for the corresponding release and retain the profile and binary hash in the methods or run record.
+For new work using v1.0.0, cite the version DOI and the upstream simulator. Record the patch revision, profile, upstream revision, Unreal and Python versions, executable SHA-256, world and package, tick rate, and downstream configuration and revision. Archive the installation's `provenance.json` with the experiment metadata. [Version DOI](https://doi.org/10.5281/zenodo.24687594) · [Citation metadata](../CITATION.cff).
