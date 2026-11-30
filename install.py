@@ -1,0 +1,299 @@
+"""Prepare or build the pinned HoloOcean research profiles."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+UPSTREAM_URL = "https://github.com/byu-holoocean/HoloOcean.git"
+UPSTREAM_TAG = "v2.3.0"
+UPSTREAM_REVISION = "49e70552dfd97273b7dfbe755fbe65d7738b24b7"
+VERSION = "2.3.0"
+PROJECT_VERSION = "1.0.0"
+PROFILE_PATCHES = {"sonar": ("sonar-octree",), "sonar-drag": ("sonar-octree", "drag-units")}
+OCEAN_EXE = Path("Windows/Holodeck/Binaries/Win64/Holodeck.exe")
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def git(source, *args, env=None):
+    return subprocess.check_output(["git", *args], cwd=source, env=env).decode(
+        "utf-8", errors="replace"
+    ).strip()
+
+
+def apply_profile(source, revision, patches):
+    """Compute the expected Git tree and apply both patches in one operation."""
+    actual = git(source, "rev-parse", "HEAD")
+    if actual != revision:
+        raise ValueError(f"Unsupported upstream revision {actual}; expected {revision}")
+    patch_files = []
+    for patch_id, path, expected_hash in patches:
+        if sha256(path) != expected_hash:
+            raise ValueError(f"SHA-256 mismatch for patch {patch_id}")
+        patch_files.append(str(path))
+    if git(source, "status", "--porcelain", "--untracked-files=all"):
+        if git(source, "diff", "--name-only") or git(source, "ls-files", "--others", "--exclude-standard"):
+            raise ValueError("Upstream working tree contains unstaged or untracked changes")
+    with tempfile.TemporaryDirectory() as temp:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"))
+        git(source, "read-tree", revision, env=env)
+        git(source, "apply", "--cached", "--whitespace=nowarn", *patch_files, env=env)
+        expected_tree = git(source, "write-tree", env=env)
+    actual_tree = git(source, "write-tree")
+    if actual_tree != expected_tree:
+        if actual_tree != git(source, "rev-parse", "HEAD^{tree}"):
+            raise ValueError("Upstream index contains changes outside the selected profile")
+        git(source, "apply", "--index", "--whitespace=nowarn", *patch_files)
+        if git(source, "write-tree") != expected_tree:
+            raise ValueError("Applied source differs from the expected Git tree")
+    return expected_tree
+
+
+def validate_ocean(ocean):
+    config = json.loads((ocean / "config.json").read_text(encoding="utf-8-sig"))
+    expected = {"name": "Ocean", "version": VERSION, "platform": "Windows",
+                "path": OCEAN_EXE.with_suffix("").as_posix()}
+    if not all(config.get(key) == value for key, value in expected.items()):
+        raise ValueError("Expected an official Windows Ocean 2.3.0 package and executable path")
+    for relative in (OCEAN_EXE, Path("Windows/Holodeck/Content/Paks/Holodeck-Windows.ucas")):
+        if not (ocean / relative).is_file():
+            raise ValueError(f"Incomplete Ocean 2.3.0 package: missing {relative}")
+
+
+def existing_install(output, request, expected_status):
+    receipt = output / "provenance.json"
+    if not receipt.is_file():
+        raise ValueError("Output already exists without a complete install; choose a new directory")
+    data = json.loads(receipt.read_text(encoding="utf-8"))
+    if data.get("status") != expected_status or any(data.get(key) != value for key, value in request.items()):
+        raise ValueError("Existing output has a different profile or revision, or is incomplete")
+    if expected_status == "installed":
+        exe = output / data["executable"]
+        if not exe.resolve().is_relative_to(output.resolve()) or not exe.is_file():
+            raise ValueError("Installed executable path is missing or outside the installation")
+        if sha256(exe) != data["executable_sha256"]:
+            raise ValueError("Installed executable hash does not match provenance")
+        if "python_executable" in data and not (output / data["python_executable"]).is_file():
+            raise ValueError("Installed Python environment is missing")
+    if expected_status == "prepared":
+        source = output / "source"
+        if git(source, "write-tree") != data["patched_git_tree"] or git(source, "diff", "--name-only"):
+            raise ValueError("Prepared checkout does not match the recorded patched tree")
+    return data
+
+
+def patch_revision():
+    try:
+        root = Path(git(ROOT, "rev-parse", "--show-toplevel")).resolve()
+        if root == ROOT:
+            if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--",
+                   "install.py", "patches", "smoke.py"):
+                raise ValueError("Commit installer and patch changes before preparing a build")
+            return git(ROOT, "rev-parse", "HEAD")
+    except subprocess.CalledProcessError:
+        pass
+    archival = (ROOT / "release-revision.txt").read_text(encoding="ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", archival):
+        return archival
+    raise ValueError("Use a Git checkout or a source archive with an embedded commit hash")
+
+
+def windows_tools(ue):
+    if os.name != "nt" or platform.machine().lower() not in ("amd64", "x86_64"):
+        raise ValueError("Engine builds require 64-bit Windows")
+    engine = ue / "Engine"
+    version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
+    if (version["MajorVersion"], version["MinorVersion"]) != (5, 3):
+        raise ValueError("Unreal Engine 5.3 is required")
+    matches = sorted((engine / "Binaries/ThirdParty/DotNet").glob("*/windows/dotnet.exe"))
+    ubt = engine / "Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
+    if len(matches) != 1 or not ubt.is_file():
+        raise ValueError("The installed Unreal Engine 5.3 toolchain must include bundled .NET and UnrealBuildTool")
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / \
+        "Microsoft Visual Studio/Installer/vswhere.exe"
+    if not vswhere.is_file() or not subprocess.check_output([
+        vswhere, "-latest", "-products", "*", "-requires",
+        "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath",
+    ]).strip():
+        raise ValueError("Install Visual Studio with the x64 C++ build tools and a Windows SDK")
+    return version, matches[0], ubt
+
+
+def logged(command, log_path, cwd, env=None, timeout=None):
+    print(f"Running {Path(command[0]).name}. Log: {log_path}", flush=True)
+    with log_path.open("wb") as log:
+        subprocess.run(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                       check=True, timeout=timeout)
+
+
+def copy_ocean(source, destination, built_exe):
+    # Exclude prior sandbox state and the stock game executable and symbols.
+    excluded = {"octrees", "saved", "intermediate", "holodeck.exe", "holodeck.pdb"}
+    shutil.copytree(source, destination, ignore=lambda _dir, names: [
+        name for name in names if name.lower() in excluded
+    ])
+    shutil.copy2(built_exe, destination / OCEAN_EXE)
+
+
+def provenance(output, data):
+    temporary = output / ".provenance.tmp"
+    temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(output / "provenance.json")
+
+
+def install(args):
+    if sys.version_info < (3, 11) or not shutil.which("git"):
+        raise ValueError("Python 3.11 or newer and Git are required")
+    output = args.output.resolve()
+    lock = json.loads((ROOT / "patches/manifest.json").read_text(encoding="utf-8"))
+    patches = [(name, ROOT / "patches" / f"{name}.patch", lock[name])
+               for name in PROFILE_PATCHES[args.profile]]
+    for name, patch, expected in patches:
+        if sha256(patch) != expected:
+            raise ValueError(f"SHA-256 mismatch for patch {name}")
+    request = {
+        "schema": 1,
+        "upstream_version": VERSION,
+        "upstream_commit": UPSTREAM_REVISION,
+        "patch_repository_version": PROJECT_VERSION,
+        "patch_repository_commit": patch_revision(),
+        "profile": args.profile,
+        "patches": [{"id": name, "sha256": digest} for name, _, digest in patches],
+    }
+    upstream = args.source.resolve() if args.source else None
+    protected = [ROOT]
+    if upstream is not None:
+        protected.append(upstream)
+    if not args.prepare_only:
+        default_ocean = (Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+                         / "holoocean" / VERSION / "worlds/Ocean").resolve()
+        ocean = (args.ocean or default_ocean).resolve()
+        ue = args.ue.resolve()
+        protected.extend((ocean, default_ocean.parents[2], ue))
+    if any(output == p or p in output.parents or output in p.parents for p in protected):
+        raise ValueError("Output must be separate from the project, upstream, Unreal and official package")
+
+    status = "prepared" if args.prepare_only else "installed"
+    if output.exists():
+        return existing_install(output, request, status)
+    if upstream is not None:
+        git(upstream, "cat-file", "-e", f"{UPSTREAM_REVISION}^{{commit}}")
+    else:
+        remote = git(ROOT, "ls-remote", "--exit-code", UPSTREAM_URL, f"refs/tags/{UPSTREAM_TAG}")
+        if remote.split()[0] != UPSTREAM_REVISION:
+            raise ValueError("Authenticated upstream tag does not match the pinned revision")
+    if not args.prepare_only:
+        validate_ocean(ocean)
+        engine_version, dotnet, ubt = windows_tools(ue)
+
+    output.mkdir(parents=True, exist_ok=False)
+    logs = output / "logs"
+    logs.mkdir()
+    source = output / "source"
+    data = {**request, "status": "incomplete", "os": platform.platform()}
+    provenance(output, data)
+    clone = ["git", "clone", "--no-checkout", "-c", "core.autocrlf=false", "-c", "core.longpaths=true"]
+    if upstream is not None:
+        clone += ["--no-hardlinks", str(upstream)]
+    else:
+        clone += ["--depth", "1", "--single-branch", "--branch", UPSTREAM_TAG, UPSTREAM_URL]
+    logged([*clone, str(source)], logs / "clone.log", output)
+    git(source, "checkout", "--detach", UPSTREAM_REVISION)
+    data["patched_git_tree"] = apply_profile(source, UPSTREAM_REVISION, patches)
+    provenance(output, data)
+    if not args.prepare_only:
+        runtime = output / "runtime"
+        destination = runtime / VERSION / "worlds/Ocean"
+        python = output / ".venv/Scripts/python.exe"
+        env = {key: value for key, value in os.environ.items() if key not in ("PYTHONHOME", "PYTHONPATH")}
+        env["HOLODECKPATH"] = str(runtime)
+        env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
+        env["DOTNET_NOLOGO"] = "1"
+        scratch = output / "scratch"
+        scratch.mkdir()
+        env["TMP"] = env["TEMP"] = str(scratch)
+        build = [dotnet, ubt, "Holodeck", "Win64", "Development",
+                 f"-Project={source / 'engine/Holodeck.uproject'}", "-WaitMutex",
+                 "-NoHotReload", f"-MaxParallelActions={args.jobs}",
+                 f"-Log={logs / 'unreal-build-tool.log'}"]
+        if args.compiler_version:
+            build.append(f"-CompilerVersion={args.compiler_version}")
+        if args.windows_sdk:
+            build.append(f"-WindowsSDKVersion={args.windows_sdk}")
+        logged(build, logs / "build.log", ue / "Engine/Source", env)
+        exe = destination / OCEAN_EXE
+        copy_ocean(ocean, destination, source / "engine/Binaries/Win64/Holodeck.exe")
+        logged([sys.executable, "-m", "venv", output / ".venv"], logs / "venv.log", output, env)
+        logged([python, "-m", "pip", "install", "--disable-pip-version-check",
+                "numpy>=2", source / "client"], logs / "client-install.log", output, env)
+        with (logs / "python-packages.txt").open("wb") as packages:
+            subprocess.run([python, "-m", "pip", "list", "--format=freeze"], cwd=output,
+                           env=env, stdout=packages, check=True)
+        build_log = (logs / "build.log").read_text(encoding="utf-8", errors="replace")
+        toolchain = re.search(r"Using Visual Studio (\d{4}) ([\d.]+) toolchain .*?Windows ([\d.]+) SDK",
+                              build_log)
+        data.update(
+            unreal_engine=engine_version,
+            compiler=({"visual_studio": toolchain[1], "msvc": toolchain[2], "windows_sdk": toolchain[3]}
+                      if toolchain else None),
+            python_version=platform.python_version(),
+            python_client_version=VERSION,
+            python_executable=python.relative_to(output).as_posix(),
+            executable=exe.relative_to(output).as_posix(),
+            executable_sha256=sha256(exe),
+            ocean_config_sha256=sha256(ocean / "config.json"),
+            build_log_sha256=sha256(logs / "build.log"),
+        )
+        provenance(output, data)
+        logged([python, ROOT / "smoke.py", exe], logs / "smoke.log", scratch, env, timeout=200)
+        data["smoke"] = "passed"
+    data.update(status=status, timestamp_utc=datetime.now(timezone.utc).isoformat())
+    provenance(output, data)
+    return data
+
+
+def version_argument(value):
+    if not re.fullmatch(r"\d+(?:\.\d+){1,3}", value):
+        raise argparse.ArgumentTypeError("expected a dotted version number")
+    return value
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=PROFILE_PATCHES, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="new isolated installation directory")
+    parser.add_argument("--source", type=Path, help="an authorized Git checkout containing upstream v2.3.0")
+    parser.add_argument("--ue", type=Path, default=Path(os.environ.get(
+        "ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.3", help="installed Unreal Engine 5.3")
+    parser.add_argument("--ocean", type=Path, help="authorized local official Windows Ocean 2.3.0 package")
+    parser.add_argument("--jobs", type=int, default=8, choices=range(1, 65), metavar="1-64")
+    parser.add_argument("--compiler-version", type=version_argument)
+    parser.add_argument("--windows-sdk", type=version_argument)
+    parser.add_argument("--prepare-only", action="store_true", help="apply patches without building")
+    args = parser.parse_args()
+    try:
+        result = install(args)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"Installation failed: {error}\n")
+    output = args.output.resolve()
+    print(f"Provenance: {output / 'provenance.json'}")
+    if result["status"] == "installed":
+        print(f"$env:HOLODECKPATH = '{str(output / 'runtime').replace(chr(39), chr(39)*2)}'")
+        print(f"& '{str(output / result['python_executable']).replace(chr(39), chr(39)*2)}'")
+
+
+if __name__ == "__main__":
+    main()

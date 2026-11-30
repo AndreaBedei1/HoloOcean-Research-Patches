@@ -1,0 +1,58 @@
+"""Run one off-screen engine and verify the installed client's rebuild command."""
+
+import os
+import sys
+import threading
+from pathlib import Path
+from uuid import uuid4
+
+
+def main(binary):
+    import holoocean
+    import numpy as np
+    from holoocean.environments import HoloOceanEnvironment
+
+    if holoocean.__version__ != "2.3.0" or not hasattr(HoloOceanEnvironment, "rebuild_sonar_octree"):
+        raise RuntimeError("Expected the patched HoloOcean 2.3.0 client")
+    scenario = {
+        "name": "PatchSmoke", "world": "SimpleUnderwater", "package_name": "Ocean",
+        "main_agent": "auv0", "lcm_provider": "",
+        "env_min": [-3, -3, -8], "env_max": [3, 3, -2],
+        "octree_min": 0.1, "octree_max": 1.6,
+        "agents": [{"agent_name": "auv0", "agent_type": "HoveringAUV", "control_scheme": 0,
+                    "location": [0, 0, -5], "sensors": [{"sensor_type": "PoseSensor"}]}],
+    }
+    env = HoloOceanEnvironment.__new__(HoloOceanEnvironment)
+
+    def watchdog():
+        process = getattr(env, "_world_process", None)
+        if process is not None and process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        os._exit(124)
+
+    timer = threading.Timer(155, watchdog)
+    timer.daemon = True
+    timer.start()
+    try:
+        env.__init__(binary_path=str(binary), scenario=scenario, uuid=str(uuid4()),
+                     window_size=(180, 320), ticks_per_sec=60, frames_per_sec=False,
+                     pre_start_steps=20, show_viewport=False, verbose=True)
+        state = env.tick(num_ticks=env.rebuild_sonar_octree())
+        pose = np.asarray(state["PoseSensor"])
+        if pose.shape != (4, 4) or not np.isfinite(pose).all():
+            raise RuntimeError("The engine did not produce a finite pose matrix")
+        print("Smoke passed: patched 2.3.0 client, engine handshake, octree command and pose")
+    finally:
+        try:
+            env.__on_exit__()
+        finally:
+            process = getattr(env, "_world_process", None)
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.wait(timeout=10)
+            timer.cancel()
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]).resolve(strict=True))
