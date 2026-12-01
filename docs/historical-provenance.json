@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "scope": "Patch file bytes, resulting source blobs and recorded historical executable identities. The combined profile is a source composition.",
+  "canonical_upstream_commit": "49e70552dfd97273b7dfbe755fbe65d7738b24b7",
+  "sonar_origin": {
+    "patch_commit": "69a2f83a330e1ead6fba2195e081e51fef4d177f",
+    "source_base_commit": "403ebb7225629738e8b8aaa8099b8821ab80de7b",
+    "source_commit": "a8d30708036417b1236697d42694a0058d7bb8ef",
+    "experimental_executable_sha256": "a5e9aa1fb7756c06b83af3a0896e42e6188f0390dd7a3d3d6e6e0532549fa028",
+    "size": 18519,
+    "sha256": "963624952884277d87f79d4faff75c0d5dad9b98f14baa8b79b20d2b0243c37e",
+    "files": {
+      "client/src/holoocean/command.py": {
+        "applied_sha256": "128d6b8f5e9930974e823fb35712d6e5c20b10e8252e322ef044189ec4ac0d00",
+        "upstream_and_historical_base_sha256": "57556c5498b844c9801beddd950169d8674cd5123ec23a08ba3f39d277b99fda"
+      },
+      "client/src/holoocean/environments.py": {
+        "applied_sha256": "6983d02c42a5d81a67cc64f7fe29345dc1442df5ac2dd5a0cee3e1312622d4b6",
+        "upstream_and_historical_base_sha256": "d6c7de077b3ed05835b095d5196730a58071922f5da5efa0337103855d44b4b1"
+      },
+      "engine/Source/Holodeck/ClientCommands/Private/CommandFactory.cpp": {
+        "applied_sha256": "d2a425ed5ceb340737ccbd4d4e7cc488ae8c360fcfaa5d59c416bb149409bfa7",
+        "upstream_and_historical_base_sha256": "2ec332071569c1b9145ad5c843fc3e2bdda51d2e261b73c052f177e11dd729d7"
+      },
+      "engine/Source/Holodeck/ClientCommands/Private/RebuildSonarOctreeCommand.cpp": {
+        "applied_sha256": "e14a790bdd22fd91178cc3b6eaa37b1a562f226653ffb34af6dcf6c5ee502c41"
+      },
+      "engine/Source/Holodeck/ClientCommands/Public/CommandFactory.h": {
+        "applied_sha256": "0e8ccb8024870813910576dbba449179b67f947bd8e0f091fdf1bef98c0a7bb9",
+        "upstream_and_historical_base_sha256": "aaaeabed5df5ae0a92cfe8994bd2e7112711c04daf8eb1e7fdce17fb1ecf8056"
+      },
+      "engine/Source/Holodeck/ClientCommands/Public/RebuildSonarOctreeCommand.h": {
+        "applied_sha256": "46d59eafd4b552b991faefd786f2489ac0391ebb08b35ca5591d936689f3d62c"
+      },
+      "engine/Source/Holodeck/General/Private/Octree.cpp": {
+        "applied_sha256": "06ef692741d1a09e2dc2b095c4437e1b4a425e7c2e9a17e96beea5cb39892efa",
+        "upstream_and_historical_base_sha256": "8c69974dbd41d195f21f46c8413ae73d4d24338957a3a2bb4eae342a4da39b6c"
+      },
+      "engine/Source/Holodeck/General/Public/Octree.h": {
+        "applied_sha256": "8482454cbbcb7dc43b65b12b08a3b13942999cfa85dd814803cc65f217d72811",
+        "upstream_and_historical_base_sha256": "a6c31d1e4df6d2de6e03fe5fecc0f1d5e22ac3f098d1f2a933fac5864c849c2b"
+      },
+      "engine/Source/Holodeck/HolodeckCore/Private/HolodeckAgent.cpp": {
+        "applied_sha256": "83c94f7e33548ecdc37c28922eb31ceb4840f62ef87855301f847d9af5214b97",
+        "upstream_and_historical_base_sha256": "ac7ab8cf478e9a649cea0dd32caa48da549cfe54dc8351ecfdf4e9d5aa931852"
+      },
+      "engine/Source/Holodeck/HolodeckCore/Private/HolodeckSonar.cpp": {
+        "applied_sha256": "f84b19a9d32d32d6f660982751a7ba12561b50c1bb059a31c8c13b3948dc0199",
+        "upstream_and_historical_base_sha256": "cab5365c38950bc1513dc8914290493ab25a799542247d6524d5b04ac8e975d0"
+      },
+      "engine/Source/Holodeck/HolodeckCore/Public/HolodeckAgent.h": {
+        "applied_sha256": "1b0e45317ccd7614abb8d23f640347bf2e8900f9d1b297493ac0eecbbbf75b71",
+        "upstream_and_historical_base_sha256": "7a86c4450b14458502c95e3318075e0ea4c0d30548bbfd712d5190041bc972bf"
+      },
+      "engine/Source/Holodeck/HolodeckCore/Public/HolodeckSonar.h": {
+        "applied_sha256": "9b237583bd72cd9278702afb2c0bcc74d89654d412c35ce69e0156b90e6c09e5",
+        "upstream_and_historical_base_sha256": "c563107f2da1900f133fdb8d0e4640fb12d0122c8fbc226716843f026de20c4f"
+      }
+    },
+    "non_patch_source_commit_files": [
+      ".gitignore",
+      "apply_octree_patch.py"
+    ],
+    "base_tree_comparison": {
+      "identical_common_entries": 340,
+      "historical_base_only_entries": 5,
+      "canonical_upstream_only_entries": 851
+    },
+    "distribution_path": "patches/sonar-octree.patch",
+    "immutable_patch_url": "https://github.com/AndreaBedei1/HoloHybridAutomaton/blob/69a2f83a330e1ead6fba2195e081e51fef4d177f/patches/holoocean-2.3.0-sonar-octree-rebuild.patch",
+    "campaign": {
+      "project": "HoloHybridAutomaton",
+      "experiment_commit": "7d8662f6e19e8e7d0cc010963507dfd12b681f2d",
+      "recorded_engine_source": "a8d3070",
+      "archived_run_configurations": {
+        "B0": 27,
+        "B2": 27
+      },
+      "campaign_report_url": "https://github.com/AndreaBedei1/HoloHybridAutomaton/blob/4a50f4da9d762c7b25aa328207fe59294562e1c7/docs/validation-report.md"
+    }
+  },
+  "sonar_v1.0.0": {
+    "size": 25608,
+    "sha256": "93252df7a741e879c00c746573c2a26394faf7c273d66e4ecf2e79970d9be8b4",
+    "distribution_path": "patches/reference/sonar-octree-v1.0.0.patch",
+    "release_commit": "eb4fa65dcdcc79c6848f1e08bf7f8118477d3864",
+    "release_doi": "10.5281/zenodo.24687594",
+    "active_in_v1_1_0_profiles": false
+  },
+  "drag_origin": {
+    "patch_commit": "70aaf10f8b4975552a4cd875a5910bf0e1d31921",
+    "size": 597,
+    "sha256": "00f1b30383f4f40544a44c8660b84c4ade31c25bf6409b0d662a21728ab488fa",
+    "path": "engine/Source/Holodeck/HolodeckCore/Private/HolodeckBuoyantAgent.cpp",
+    "applied_sha256": "3876cccff1d5dfb8ece8c98fd3e1491d364019e9f03f80e69577fe1ac6e2ca9f",
+    "upstream_sha256": "580ce38bd1a226133d8e03c702e75740cd051b6efae90c1c0c1414c72ac0118d",
+    "distribution_path": "patches/drag-units.patch",
+    "immutable_patch_url": "https://github.com/AndreaBedei1/HoloVirtualBattery/blob/70aaf10f8b4975552a4cd875a5910bf0e1d31921/patches/holoocean-2.3-drag-units.patch",
+    "historical_build": {
+      "patched_executable_sha256": "4d6c2d46be8703758fbe4e9b62a99d4037aec0e220cca3a60b22b488d441684a",
+      "build_manifest_url": "https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/sources/verified_backend/build_provenance/patched-after_manifest.json"
+    }
+  },
+  "prepared_git_trees": {
+    "historical-sonar": "4442861840ce90df6f79462fd66c92597a56dcce",
+    "v1.0.0-sonar": "909d4c182fd017c9e5dba50a6cdf5b3cafe33ad2",
+    "historical-drag": "2c86274c85a4bbd956313d8ac3f9328e334d7707",
+    "historical-combined": "19bfdeeccba97e63d4b0359d81973993547db27b"
+  }
+}

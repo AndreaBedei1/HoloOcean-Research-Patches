@@ -1,6 +1,6 @@
 {
   "title": "HoloOcean-Research-Patches",
-  "description": "Source patches, a Windows installer, and reproducibility checks for the sonar octree and quadratic drag in HoloOcean 2.3.0 with Unreal Engine 5.3.",
+  "description": "Original HoloOcean 2.3.0 research patches for the sonar octree and quadratic drag, with byte-level source provenance, a Windows installer, and a separately identified copy of the v1.0.0 sonar variant.",
   "creators": [{"name": "Bedei, Andrea"}],
   "license": "mit",
   "access_right": "open",

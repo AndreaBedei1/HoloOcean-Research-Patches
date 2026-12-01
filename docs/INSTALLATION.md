@@ -8,6 +8,8 @@ Follow HoloOcean's access instructions to link GitHub and Epic, accept the invit
 
 ## Build and install
 
+Pin the release with `git switch --detach v1.1.0`. Both v1.1.0 profiles select the original `a8d3070` sonar patch. The `sonar-drag` profile adds the original HoloVirtualBattery drag patch. The v1.0.0 sonar variant under `patches/reference/` is retained for comparison. [Patch identities](SONAR_PATCH_COMPARISON.md).
+
 Run this command from a committed checkout of the patch project. `--source` accepts an authorized Git checkout containing the exact upstream commit. With `--source` omitted, configure Git credentials for the official upstream URL. The installer verifies the remote tag before cloning. A source ZIP of upstream lacks the Git object needed for the exact-revision check.
 
 ```powershell

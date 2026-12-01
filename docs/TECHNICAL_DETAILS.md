@@ -4,11 +4,11 @@
 
 HoloOcean 2.3.0 traverses a static scene octree and samples separate octrees for moving buoyant agents. The scene cache persists per map and octree resolution. Changes to static geometry after initialization can leave a new object invisible or an already removed object present as a stale echo.
 
-`rebuild_sonar_octree(region=None)` queues a client command. The game thread invalidates the relevant cache files and drops registered sonar components' in-memory scene trees. Each sensor resumes the normal delayed initialization and capture sequence. The method returns a conservative tick count derived from current client-side sonar capture periods. The command runs when the client ticks. Live buoyant agents are resolved at capture time, and each parallel worker gets a separate scratch row. Per-agent geometry uses its own collision query, while world occupancy uses a 5 mm boundary margin so a surface lying on a cell face can be represented.
+`rebuild_sonar_octree(region=None)` queues a client command. The game thread invalidates the relevant cache files and drops registered sonar components' in-memory scene trees. Each sensor resumes the normal delayed initialization and capture sequence. The method returns a wait in ticks derived from the current client-side sonar capture periods. At initialization the historical code collects octrees for valid buoyant agents. Per-agent geometry uses its own collision query, while world occupancy uses a 5 mm boundary margin so a surface lying on a cell face can be represented.
 
-Regional rebuilds clear the root inventory and invalidate intersecting cache cells expanded by the occupancy margin. Use a full rebuild after widespread scene changes. Each invocation resets the in-memory sonar state. Unreal logs cache deletion errors and cancels the reset. A filesystem error during regional deletion can leave some targeted files removed.
+The original regional rebuild clears the root inventory and invalidates cache cells that intersect the requested region. Subsequent changes to deletion checks, regional bounds, parallel scratch storage and actor lifetimes belong to the separate v1.0.0 variant. [Applied-source comparison](SONAR_PATCH_COMPARISON.md).
 
-The occupancy margin, cache regeneration, and lifecycle corrections can alter sonar observations relative to an older binary. A historical campaign must retain its original executable and provenance.
+Keep historical campaign results tied to their recorded executable and source. Later builds have their own binary identity and use the exact patch identified by their installation receipt.
 
 The patch retains HoloOcean's single-world cache state per engine process. Per-agent sweeps still use the first blocking hit, so overlapping collision geometry can mask a vehicle's surface in its octree. Use distinct runtime directories for experiments with different static scene states.
 

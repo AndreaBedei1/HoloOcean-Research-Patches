@@ -1,8 +1,15 @@
 # Validation
 
-The public source checks run patch integrity and installer tests without upstream access or Unreal. Real-engine validation uses the authorized Windows runtime with one engine per test process, unique IPC names, no LCM sockets, and separate runtime copies for mutable sonar caches.
+## v1.1.0 historical source verification
+
+This release verifies patch identity and the resulting source. The original sonar patch matches all 12 changed source blobs in `a8d3070`. The original drag patch matches HoloVirtualBattery's artifact and resulting C++ blob. Both installer profiles were prepared against the authorized upstream commit and their resulting trees were compared with the recorded values. Each historical executable and its experiment results retain their original provenance. [Source comparison](SONAR_PATCH_COMPARISON.md) · [Historical evidence](historical-provenance.json).
+
+## v1.0.0 runtime evidence
+
+The commands and measurements below describe the v1.0.0 sonar variant. Use the v1.0.0 tag to reproduce that suite. Real-engine validation uses an authorized Windows runtime with one engine per test process, unique IPC names, no LCM sockets, and separate runtime copies for mutable sonar caches.
 
 ```powershell
+git switch --detach v1.0.0
 python -m unittest discover -s tests -v
 $sonar = Resolve-Path ../holoocean-sonar
 $both = Resolve-Path ../holoocean-sonar-drag
@@ -15,7 +22,7 @@ $both = Resolve-Path ../holoocean-sonar-drag
 
 The validation harness makes a writable copy of the specified package. Windows Job Objects bound the lifetime of each test worker and any descendant engine. The stock control does not depend on the patched rebuild API.
 
-## Fresh evidence
+### Recorded Windows results
 
 Both profiles built and installed independently on Windows 11 x64 on 2026-11-30. The toolchain was Unreal Engine 5.3.2, MSVC 14.36.32548 from Visual Studio 2022, Windows SDK 10.0.26100.0, Python 3.14.2 and NumPy 2.5.5. Both installer smoke tests confirmed an engine handshake, a finite pose and removal of a sentinel from the selected map's isolated cache.
 
@@ -29,7 +36,7 @@ The sonar tests checked three sensors on two observers, an initial and a late-sp
 
 The drag fixtures measured acceleration due to current and deceleration in still water, including signed X, Y and Z velocities, rotated vehicles, zero relative velocity, quadratic scaling and reference loads. At 60, 100 and 200 Hz the median observed-to-SI force ratio was approximately 0.0100000 for `sonar` and 1.0000000 for `sonar-drag`. At 100 Hz, a stationary HoveringAUV in a +X current of 0.4 m/s received approximately +0.287136 N with `sonar` and +28.713600 N with `sonar-drag`. Tests with other density, coefficient and area combinations cover the force equation at the source level. The native measurements use the stock HoveringAUV parameters.
 
-The [validation record](windows-validation.json) includes the exact build receipts, Git tree hashes, log hashes, Python dependency versions, sonar observations and drag statistics by update rate. The build receipts identify the checkout used to compile both profiles. Later commits updated documentation, archive handling and test process supervision. The patch bytes are identical to the digests in the receipts.
+The [v1.0.0 validation record](windows-validation.json) includes the exact build receipts, Git tree hashes, log hashes, Python dependency versions, sonar observations and drag statistics by update rate. The receipts identify the checkout used to compile those v1.0.0 binaries.
 
 Independent review covered force units and axes, octree pointer lifetime and worker scratch, regional invalidation, Git environment isolation, package provenance and public distribution scope. The known multi-world and collision-overlap limits are described in [technical details](TECHNICAL_DETAILS.md).
 

@@ -1,0 +1,663 @@
+diff --git a/client/src/holoocean/command.py b/client/src/holoocean/command.py
+index 671261b47d24157964cd3b6ce9c12ff02c4738f6..11e23e907c9d78cc072d1885442583d791e92cad 100644
+--- a/client/src/holoocean/command.py
++++ b/client/src/holoocean/command.py
+@@ -4,6 +4,8 @@ worry about these.
+ 
+ """
+ 
++import math
++
+ import numpy as np
+ from holoocean.exceptions import HoloOceanException
+ 
+@@ -354,6 +356,29 @@ class OceanCurrentsCommand(Command):
+         self.add_number_parameters(vehicle_debugging)
+ 
+ 
++class RebuildSonarOctreeCommand(Command):
++    """Invalidate the sonar octree cache and rebuild every sonar's octrees.
++
++    Args:
++        region (:obj:`tuple` of two ``[x, y, z]``, optional): axis-aligned box (metres, client
++            coordinates) whose cached cells must be recomputed. ``None`` invalidates the whole
++            cache of the current level and octree size.
++    """
++
++    def __init__(self, region=None):
++        Command.__init__(self)
++        self._command_type = "RebuildSonarOctree"
++        if region is not None:
++            lo, hi = region
++            lo, hi = tuple(lo), tuple(hi)
++            if len(lo) != 3 or len(hi) != 3:
++                raise ValueError("region must contain two three-coordinate corners")
++            values = [float(value) for value in lo + hi]
++            if not all(math.isfinite(value) for value in values):
++                raise ValueError("region coordinates must be finite")
++            self.add_number_parameters(values)
++
++
+ class RemoveSensorCommand(Command):
+     """Remove a sensor from an agent
+ 
+diff --git a/client/src/holoocean/environments.py b/client/src/holoocean/environments.py
+index 15df3387c4150d84591c946ea3587f97cf797524..a016ee9e0ad98dcf55b1d508f98a5a1204a0e209 100644
+--- a/client/src/holoocean/environments.py
++++ b/client/src/holoocean/environments.py
+@@ -36,6 +36,7 @@ from holoocean.command import (
+     AirFogCommand,
+     WaterFogCommand,
+     OceanCurrentsCommand,
++    RebuildSonarOctreeCommand,
+ )
+ 
+ from holoocean.exceptions import HoloOceanException
+@@ -1089,6 +1090,37 @@ class HoloOceanEnvironment:
+         )
+         self._enqueue_command(command_to_send)
+ 
++    def rebuild_sonar_octree(self, region=None):
++        """Tell the sonars that the static scene changed and rebuild their octrees.
++
++        HoloOcean sonars see the static scene through an octree that is built when the first
++        sonar initialises and cached on disk per level and octree size.  Props spawned after
++        that (or removed by a reset) are therefore missing from, or still present in, the
++        octree.  This invalidates the cached cells (all of them, or only those touching
++        ``region``) and makes every sonar rebuild its octrees from the current scene, without
++        restarting the engine.  Caches of other levels and octree sizes are not touched.
++
++        After a successful rebuild, allow the returned number of ticks for each enabled
++        sonar to re-initialise and capture again. Engine-side failures are reported in the
++        engine log.
++
++        Args:
++            region (:obj:`tuple` of two ``[x, y, z]``, optional): axis-aligned box (metres)
++                around the geometry that changed.  ``None`` invalidates the whole level cache.
++
++        Returns:
++            :obj:`int`: ticks to allow for re-initialisation and a fresh capture.
++        """
++        self._enqueue_command(RebuildSonarOctreeCommand(region))
++        self._has_sonar = True  # octree construction may exceed the handshake timeout
++        ticks_per_capture = [
++            getattr(sensor, "tick_every", None) or 1
++            for agent in self.agents.values()
++            for sensor in agent.sensors.values()
++            if sensor.sensor_type in SensorDefinition._sonar_sensors
++        ]
++        return 8 + 2 * max(ticks_per_capture, default=1) + 1
++
+     def centered_range(self, num_points, spacing=1.0):
+         """
+         Creates a symmetric range around 0, such that 0 is exactly included,
+diff --git a/engine/Source/Holodeck/ClientCommands/Private/CommandFactory.cpp b/engine/Source/Holodeck/ClientCommands/Private/CommandFactory.cpp
+index 35123e0bf835b11cc3d7564066c07eaa87827568..25c2bd67d981a317d4d476e70b55587809a595f8 100644
+--- a/engine/Source/Holodeck/ClientCommands/Private/CommandFactory.cpp
++++ b/engine/Source/Holodeck/ClientCommands/Private/CommandFactory.cpp
+@@ -35,6 +35,7 @@ UCommand* UCommandFactory::MakeCommand(
+ 		{ "SetRainParameters", &CreateInstance<USetRainParametersCommand> },
+ 		{ "AirFog", &CreateInstance<UAirFogCommand> },
+ 		{ "WaterFog", &CreateInstance<UWaterFogCommand> },
++		{ "RebuildSonarOctree", &CreateInstance<URebuildSonarOctreeCommand> },
+ 	};
+ 
+ 	UCommand* (*CreateCommandFunction)() = CommandMap[Name];
+diff --git a/engine/Source/Holodeck/ClientCommands/Private/RebuildSonarOctreeCommand.cpp b/engine/Source/Holodeck/ClientCommands/Private/RebuildSonarOctreeCommand.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..98b48848fe478c1f30081e4d5f885c0f2147cf01
+--- /dev/null
++++ b/engine/Source/Holodeck/ClientCommands/Private/RebuildSonarOctreeCommand.cpp
+@@ -0,0 +1,60 @@
++// MIT License (c) 2019 BYU PCCL see LICENSE file
++
++#include "RebuildSonarOctreeCommand.h"
++#include "Holodeck.h"
++#include "HolodeckGameMode.h"
++#include "HolodeckSonar.h"
++#include "Octree.h"
++#include "UObject/UObjectIterator.h"
++
++void URebuildSonarOctreeCommand::Execute() {
++	UE_LOG(LogHolodeck, Log, TEXT("URebuildSonarOctreeCommand::Execute"));
++
++	if (!StringParams.empty() || (NumberParams.size() != 0 && NumberParams.size() != 6)) {
++		UE_LOG(
++			LogHolodeck,
++			Error,
++			TEXT("RebuildSonarOctree expects 0 or 6 number parameters. Command not executed."));
++		return;
++	}
++	for (float value : NumberParams) {
++		if (!FMath::IsFinite(value)) {
++			UE_LOG(LogHolodeck, Error, TEXT("RebuildSonarOctree coordinates must be finite."));
++			return;
++		}
++	}
++	UWorld* World = Target ? Target->GetWorld() : nullptr;
++	if (World == nullptr) {
++		UE_LOG(
++			LogHolodeck, Warning, TEXT("RebuildSonarOctree: world is nullptr. Command not executed."));
++		return;
++	}
++
++	FBox region(ForceInit);
++	if (NumberParams.size() == 6) {
++		FVector a = ConvertLinearVector(
++			FVector(NumberParams[0], NumberParams[1], NumberParams[2]), ClientToUE);
++		FVector b = ConvertLinearVector(
++			FVector(NumberParams[3], NumberParams[4], NumberParams[5]), ClientToUE);
++		region = FBox(a.ComponentMin(b), a.ComponentMax(b));
++	}
++
++	int32 deleted = 0;
++	if (!Octree::invalidateCache(World, region.IsValid ? &region : nullptr, deleted)) {
++		return;
++	}
++
++	int sonars = 0;
++	for (TObjectIterator<UHolodeckSonar> It; It; ++It) {
++		if (IsValid(*It) && It->GetWorld() == World && It->IsRegistered()) {
++			It->ResetOctree();
++			++sonars;
++		}
++	}
++	UE_LOG(
++		LogHolodeck,
++		Log,
++		TEXT("RebuildSonarOctree: %d cache files invalidated, %d sonars reset"),
++		deleted,
++		sonars);
++}
+diff --git a/engine/Source/Holodeck/ClientCommands/Public/CommandFactory.h b/engine/Source/Holodeck/ClientCommands/Public/CommandFactory.h
+index 000d65a03ed26c027bf4c9a0b7eb05f17f565cf3..1333f1908d241112d048ef386850d2d28e69cef0 100644
+--- a/engine/Source/Holodeck/ClientCommands/Public/CommandFactory.h
++++ b/engine/Source/Holodeck/ClientCommands/Public/CommandFactory.h
+@@ -17,6 +17,7 @@
+ #include "DebugDrawCommand.h"
+ #include "OceanCurrentsCommand.h"
+ #include "RGBCameraRateCommand.h"
++#include "RebuildSonarOctreeCommand.h"
+ #include "RemoveSensorCommand.h"
+ #include "RenderViewportCommand.h"
+ #include "RotateSensorCommand.h"
+diff --git a/engine/Source/Holodeck/ClientCommands/Public/RebuildSonarOctreeCommand.h b/engine/Source/Holodeck/ClientCommands/Public/RebuildSonarOctreeCommand.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..51a24a15e49b1fb5139291461f27ee490acec6ce
+--- /dev/null
++++ b/engine/Source/Holodeck/ClientCommands/Public/RebuildSonarOctreeCommand.h
+@@ -0,0 +1,29 @@
++// MIT License (c) 2019 BYU PCCL see LICENSE file
++
++#pragma once
++
++#include "Holodeck.h"
++#include "Command.h"
++
++#include "RebuildSonarOctreeCommand.generated.h"
++
++/**
++ * RebuildSonarOctreeCommand
++ * Tells every sonar in the world that the static scene changed: the on-disk octree cache of
++ * the current level and octree size is invalidated (whole folder, or only the cells touching
++ * a region) and every sonar rebuilds its octrees from the current scene.  Without it, props
++ * spawned after the first sonar initialised are invisible, and a cache written in another
++ * scene produces ghost echoes.
++ *
++ * NumberParameters: empty (invalidate the whole level cache), or six values
++ * [x_min, y_min, z_min, x_max, y_max, z_max] in client coordinates (metres) delimiting the
++ * region whose cells must be recomputed.
++ */
++UCLASS()
++class HOLODECK_API URebuildSonarOctreeCommand : public UCommand {
++	GENERATED_BODY()
++
++public:
++	// See UCommand for the documentation of this overridden function.
++	void Execute() override;
++};
+diff --git a/engine/Source/Holodeck/General/Private/Octree.cpp b/engine/Source/Holodeck/General/Private/Octree.cpp
+index c3cdacae287fd7ca1221799d2dc28fabb89a9a21..e450873a8d7a0ae6c99284585635d59fb34cd80e 100644
+--- a/engine/Source/Holodeck/General/Private/Octree.cpp
++++ b/engine/Source/Holodeck/General/Private/Octree.cpp
+@@ -20,6 +20,12 @@ TArray<FVector> Octree::sides = { FVector(0, 0, 1), // clang-format off
+ 								  FVector(1, 0, 0), 
+ 								  FVector(-1, 0, 0) }; // clang-format on
+ float Octree::cornerSize = 0.01;
++// Occupancy tests use a box slightly larger than the cell (UE units): a cell whose boundary
++// coincides with a surface (e.g. an axis-aligned prop face at a multiple of OctreeMin) is then
++// counted as occupied.  Without it the cells behind such a face are "full" (dropped) and the
++// cells in front only touch it (not occupied), so the face vanishes from the sonar octree.
++static const float OccupancyMargin = 0.5f;
++static const FVector OccupancySweepOffset(0.01, 0.01, 0.01);
+ 
+ FCollisionQueryParams Octree::params = Octree::init_params();
+ 
+@@ -44,6 +50,7 @@ float sign(float val) {
+ 
+ void Octree::initOctree(UWorld* w) {
+ 	World = w;
++	resetParams();
+ 
+ 	// Load environment size
+ 	if (!FParse::Value(FCommandLine::Get(), TEXT("EnvMinX="), EnvMin.X))
+@@ -124,11 +131,75 @@ void Octree::initOctree(UWorld* w) {
+ 	}
+ }
+ 
+-Octree* Octree::makeEnvOctreeRoot() {
+-	// Get caching/loading location
++FString Octree::cacheFolder() {
+ 	FString filePath = FPaths::ProjectDir() + "Octrees/" + World->GetMapName();
+ 	filePath +=
+ 		"/min" + FString::FromInt(OctreeMin) + "_max" + FString::FromInt(OctreeMax);
++	return filePath;
++}
++
++FString Octree::cellFile(const FString& folder, const FVector& center) {
++	return folder / (FString::FromInt((int)center.X) + "_" + FString::FromInt((int)center.Y)
++		+ "_" + FString::FromInt((int)center.Z) + ".json");
++}
++
++bool Octree::invalidateCache(UWorld* world, const FBox* region, int32& deleted) {
++	deleted = 0;
++	if (world == nullptr || world != World) {
++		UE_LOG(LogHolodeck, Error, TEXT("RebuildSonarOctree: octree settings are unavailable for this world."));
++		return false;
++	}
++	const FString folder = cacheFolder();
++	IFileManager& fm = IFileManager::Get();
++	if (!fm.DirectoryExists(*folder)) {
++		return true;
++	}
++	if (region == nullptr) {
++		TArray<FString> files;
++		fm.FindFiles(files, *(folder / TEXT("*.json")), true, false);
++		if (!fm.DeleteDirectory(*folder, true, true)) {
++			UE_LOG(LogHolodeck, Error, TEXT("RebuildSonarOctree: could not delete cache folder %s"), *folder);
++			return false;
++		}
++		deleted = files.Num();
++		return true;
++	}
++
++	auto removeFile = [&](const FString& file) {
++		if (fm.FileExists(*file)) {
++			if (!fm.Delete(*file, true, true, false)) {
++				UE_LOG(LogHolodeck, Error, TEXT("RebuildSonarOctree: could not delete cache file %s"), *file);
++				return false;
++			}
++			++deleted;
++		}
++		return true;
++	};
++	// Cell files are named after the cell centre (see makeEnvOctreeRoot): walk the same
++	// subdivision from the root down to OctreeMax and include the occupancy sweep.
++	std::function<bool(FVector, float)> walk = [&](FVector c, float size) {
++		const FVector extent(size / 2 + OccupancyMargin);
++		const FBox cell(c - extent, c + extent + OccupancySweepOffset);
++		if (!cell.Intersect(*region)) {
++			return true;
++		}
++		if (size <= OctreeMax) {
++			return removeFile(cellFile(folder, c));
++		}
++		for (const FVector& off : corners) {
++			if (!walk(c + (off * size / 4), size / 2)) {
++				return false;
++			}
++		}
++		return true;
++	};
++	// roots.json lists the occupied OctreeMax cells across the whole level.
++	return walk(EnvCenter, OctreeRoot) && removeFile(folder / TEXT("roots.json"));
++}
++
++Octree* Octree::makeEnvOctreeRoot() {
++	// Get caching/loading location
++	FString filePath = cacheFolder();
+ 	FString rootFile = filePath + "/" + "roots.json";
+ 
+ 	// load
+@@ -142,9 +213,7 @@ Octree* Octree::makeEnvOctreeRoot() {
+ 	fix = [&filePath, &fix](Octree* tree) {
+ 		if (tree->size == Octree::OctreeMax) {
+ 			tree->makeTill = Octree::OctreeMin;
+-			tree->file = filePath + "/" + FString::FromInt((int)tree->loc.X) + "_"
+-				+ FString::FromInt((int)tree->loc.Y) + "_"
+-				+ FString::FromInt((int)tree->loc.Z) + ".json";
++			tree->file = cellFile(filePath, tree->loc);
+ 		} else {
+ 			for (Octree* l : tree->leaves) {
+ 				fix(l);
+@@ -165,28 +234,34 @@ Octree* Octree::makeOctree(
+ 	FString actorName) {
+ 	FHitResult hit = FHitResult();
+ 	bool	   occup;
++	// The shared query params ignore every agent (they serve the static world octree).  An agent's
++	// own octree must see that agent, so it is built with a clean query: without this, every agent
++	// whose octree is built after the first sonar initialised is invisible to all sonars.
++	static const FCollisionQueryParams agentParams = Octree::init_params();
++	const FCollisionQueryParams&	   query = (actorName != "") ? agentParams : params;
+ 	if (octreeSize == Octree::OctreeMin || actorName != "") {
+ 		occup = World->SweepSingleByChannel(
+ 			hit,
+ 			center,
+-			center + FVector(0.01, 0.01, 0.01),
++			center + OccupancySweepOffset,
+ 			FQuat::Identity,
+ 			ECollisionChannel::ECC_WorldStatic,
+-			FCollisionShape::MakeBox(FVector(octreeSize / 2)),
+-			params);
++			FCollisionShape::MakeBox(FVector(octreeSize / 2 + OccupancyMargin)),
++			query);
+ 	} else {
+ 		occup = World->OverlapBlockingTestByChannel(
+ 			center,
+ 			FQuat::Identity,
+ 			ECollisionChannel::ECC_WorldStatic,
+-			FCollisionShape::MakeBox(FVector(octreeSize / 2)),
+-			params);
++			FCollisionShape::MakeBox(FVector(octreeSize / 2 + OccupancyMargin)),
++			query);
+ 	}
+ 
+ 	// if we're making for an actor, make sure we're hitting it and not something
+ 	// else
+-	if (occup && actorName != "" && actorName != hit.GetActor()->GetName()) {
+-		occup = false;
++	if (occup && actorName != "") {
++		const AActor* hitActor = hit.GetActor();
++		occup = hitActor != nullptr && actorName == hitActor->GetName();
+ 	}
+ 
+ 	// if it's occupied
+@@ -203,7 +278,7 @@ Octree* Octree::makeOctree(
+ 				FQuat::Identity,
+ 				ECollisionChannel::ECC_WorldStatic,
+ 				FCollisionShape::MakeBox(FVector(cornerSize)),
+-				params);
++				query);
+ 		}
+ 		for (FVector corner : corners) {
+ 			if (!full)
+@@ -213,7 +288,7 @@ Octree* Octree::makeOctree(
+ 				FQuat::Identity,
+ 				ECollisionChannel::ECC_WorldStatic,
+ 				FCollisionShape::MakeBox(FVector(cornerSize)),
+-				params);
++				query);
+ 		}
+ 
+ 		if (!full) {
+@@ -496,4 +571,4 @@ FString Octree::getMaterialName(FHitResult hit) {
+ 	// UE_LOG(LogHolodeck, Warning, TEXT("Octree: Couldn't get material name for
+ 	// an octree leaf, putting as MaterialNotFound"));
+ 	return "MaterialNotFound";
+-}
+\ No newline at end of file
++}
+diff --git a/engine/Source/Holodeck/General/Public/Octree.h b/engine/Source/Holodeck/General/Public/Octree.h
+index f73ecf0e99acaec92fb9f1754d82b91440007e65..8c08fd1c008c3f55be563002832243699b714cba 100644
+--- a/engine/Source/Holodeck/General/Public/Octree.h
++++ b/engine/Source/Holodeck/General/Public/Octree.h
+@@ -35,6 +35,8 @@ private:
+ 	static TDiscardableKeyValueCache<FString, float> materials;
+ 
+ 	static FVector EnvCenter;
++	static FString cacheFolder();
++	static FString cellFile(const FString& folder, const FVector& center);
+ 
+ 	static void loadJson(gason::JsonValue& json, TArray<Octree*>& parent, float size);
+ 	void toJson(FJsonDomBuilder::FObject& doc);
+@@ -71,6 +73,13 @@ public:
+ 	// Used to setup octree globals
+ 	static void initOctree(UWorld* w);
+ 
++	// Invalidate the on-disk octree cache of this level and octree size after the static
++	// scene changed (e.g. props spawned at runtime).  With region == nullptr the whole folder
++	// of the current level/size is deleted; otherwise roots.json and every OctreeMax cell
++	// whose occupancy query touches the region (UE units) are deleted. Returns success and
++	// sets deleted to the number of cache files removed on success.
++	static bool invalidateCache(UWorld* world, const FBox* region, int32& deleted);
++
+ 	// Figures out where octree roots are
+ 	static Octree* makeEnvOctreeRoot();
+ 
+diff --git a/engine/Source/Holodeck/HolodeckCore/Private/HolodeckAgent.cpp b/engine/Source/Holodeck/HolodeckCore/Private/HolodeckAgent.cpp
+index 4c83fb35e067d645dc77886a6a69bde1258652ab..0b844f088caf2af31ee6565e3b8abb89d922ef4a 100644
+--- a/engine/Source/Holodeck/HolodeckCore/Private/HolodeckAgent.cpp
++++ b/engine/Source/Holodeck/HolodeckCore/Private/HolodeckAgent.cpp
+@@ -67,6 +67,16 @@ void AHolodeckAgent::Tick(float DeltaSeconds) {
+ 	Super::Tick(DeltaSeconds);
+ }
+ 
++void AHolodeckAgent::EndPlay(const EEndPlayReason::Type EndPlayReason) {
++	if (IsValid(Server)) {
++		AHolodeckAgent** Entry = Server->AgentMap.Find(AgentName);
++		if (Entry != nullptr && *Entry == this) {
++			Server->AgentMap.Remove(AgentName);
++		}
++	}
++	Super::EndPlay(EndPlayReason);
++}
++
+ bool AHolodeckAgent::Teleport(const FVector& NewLocation, const FRotator& NewRotation) {
+ 	UE_LOG(
+ 		LogHolodeck, Log, TEXT("Attempting to teleport HolodeckAgent %s"), *AgentName);
+diff --git a/engine/Source/Holodeck/HolodeckCore/Private/HolodeckSonar.cpp b/engine/Source/Holodeck/HolodeckCore/Private/HolodeckSonar.cpp
+index 964c39899921d7063cb8b6e72d83697824138d4f..44bf0d20f2becf659a7b13f3d2f2f00784682148 100644
+--- a/engine/Source/Holodeck/HolodeckCore/Private/HolodeckSonar.cpp
++++ b/engine/Source/Holodeck/HolodeckCore/Private/HolodeckSonar.cpp
+@@ -114,11 +114,39 @@ void UHolodeckSonar::BeginDestroy() {
+ 	delete octree;
+ }
+ 
++void UHolodeckSonar::ClearOctreeLeaves() {
++	bigLeaves.Reset();
++	for (auto& fl : foundLeaves) {
++		fl.Reset();
++	}
++	for (auto& sl : sortedLeaves) {
++		sl.Reset();
++	}
++}
++
++void UHolodeckSonar::ResetOctree() {
++	ClearOctreeLeaves();
++	toMake.Reset();
++	agents.Reset(); // per-agent octrees are owned by the agents and shared by all sonars
++	delete octree;
++	octree = nullptr;
++	TickCounter = 0; // initOctree() runs again after a few ticks, as at startup
++}
++
++void UHolodeckSonar::refreshOctreeQuery() const {
++	Octree::resetParams();
++	for (const auto& entry : Controller->GetServer()->AgentMap) {
++		const AHolodeckAgent* agent = entry.Value;
++		if (IsValid(agent) && agent->GetWorld() == GetWorld() && agent->HasActorBegunPlay()) {
++			Octree::ignoreActor(agent);
++		}
++	}
++}
++
+ void UHolodeckSonar::initOctree() {
+ 	// We delay making trees till the message has been printed to the screen
+ 	if (toMake.Num() != 0 && TickCounter >= 8) {
+-		int temp = toMake.Num();
+-		// UE_LOG(LogHolodeck, Log, TEXT("Sonar::Initial building num: %d"), *temp);
++		refreshOctreeQuery();
+ 		ParallelFor(toMake.Num(), [&](int32 i) {
+ 			toMake.GetData()[i]->load();
+ 			toMake.GetData()[i]->unload();
+@@ -130,22 +158,17 @@ void UHolodeckSonar::initOctree() {
+ 	// If we haven't made it yet
+ 	if (octree == nullptr && TickCounter >= 5) {
+ 		// initialize small octree for each agent
+-		for (auto& agent : Controller->GetServer()->AgentMap) {
+-			// skip ourselves
+-			if (agent.Value == this->GetAttachmentRootActor())
+-				continue;
+-			AHolodeckBuoyantAgent* bouyantActor =
+-				static_cast<AHolodeckBuoyantAgent*>(agent.Value);
+-			Octree* l = bouyantActor->makeOctree();
+-			if (l)
+-				agents.Add(l);
++		for (const auto& entry : Controller->GetServer()->AgentMap) {
++			AHolodeckBuoyantAgent* agent = Cast<AHolodeckBuoyantAgent>(entry.Value);
++			// skip ourselves and anything that is not a live buoyant agent
++			if (IsValid(agent) && agent != GetAttachmentRootActor() && agent->GetWorld() == GetWorld()
++				&& agent->HasActorBegunPlay() && agent->makeOctree()) {
++				agents.AddUnique(agent);
++			}
+ 		}
+ 
+ 		// Ignore necessary agents to make world one
+-		for (auto& agent : Controller->GetServer()->AgentMap) {
+-			AActor* actor = static_cast<AActor*>(agent.Value);
+-			Octree::ignoreActor(actor);
+-		}
++		refreshOctreeQuery();
+ 		// make/load octree
+ 		octree = Octree::makeEnvOctreeRoot();
+ 
+@@ -178,16 +201,6 @@ void UHolodeckSonar::initOctree() {
+ 				FString::Printf(
+ 					TEXT("Premaking %d Octrees, will take some time..."),
+ 					toMake.Num()));
+-
+-		// get all our Leaves ready
+-		bigLeaves.Reserve(1000);
+-		// We need enough foundLeaves to cover all possible threads
+-		// 1000 should be plenty
+-		foundLeaves.Reserve(1000);
+-		for (int i = 0; i < 1000; i++) {
+-			foundLeaves.Add(TArray<Octree*>());
+-			foundLeaves[i].Reserve(10000);
+-		}
+ 	}
+ }
+ 
+@@ -290,13 +303,26 @@ void UHolodeckSonar::findLeaves() {
+ 
+ 	// FILTER TO GET THE bigLeaves WE WANT
+ 	leavesInRange(octree, bigLeaves, Octree::OctreeMax);
+-	bigLeaves += agents;
++	for (const auto& agent : agents) {
++		if (const AHolodeckBuoyantAgent* actor = agent.Get()) {
++			bigLeaves.Add(actor->octreeGlobal);
++		}
++	}
++	if (foundLeaves.Num() < bigLeaves.Num()) {
++		foundLeaves.SetNum(bigLeaves.Num());
++	}
+ 
++	refreshOctreeQuery();
+ 	ParallelFor(bigLeaves.Num(), [&](int32 i) {
+-		Octree* leaf = bigLeaves.GetData()[i];
+-		leaf->load();
++		Octree* leaf = bigLeaves[i];
++		if (!leaf->isAgent) {
++			leaf->load();
++		} else if (leaf->size == Octree::OctreeMin) {
++			leavesInRange(leaf, foundLeaves[i], Octree::OctreeMin);
++			return;
++		}
+ 		for (Octree* l : leaf->leaves)
+-			leavesInRange(l, foundLeaves.GetData()[i % 1000], Octree::OctreeMin);
++			leavesInRange(l, foundLeaves[i], Octree::OctreeMin);
+ 	});
+ }
+ 
+@@ -484,6 +510,14 @@ void UHolodeckSonar::TickSensorComponent(
+ 	float						 DeltaTime,
+ 	ELevelTick					 TickType,
+ 	FActorComponentTickFunction* ThisTickFunction) {
++	// Agent trees can be freed between captures, leaving the previous debug bins stale.
++	if (agents.RemoveAll([](const TWeakObjectPtr<AHolodeckBuoyantAgent>& agent) {
++			const AHolodeckBuoyantAgent* actor = agent.Get();
++			return actor == nullptr || actor->IsActorBeingDestroyed() || !actor->HasActorBegunPlay();
++		}) != 0) {
++		ClearOctreeLeaves();
++	}
++
+ 	// We initialize this here to make sure all agents are loaded
+ 	// This does nothing if it's already been loaded
+ 	initOctree();
+@@ -509,4 +543,4 @@ void UHolodeckSonar::TickSensorComponent(
+ 	if (TickCounter % TicksPerCapture == 0 && octree != nullptr && toMake.Num() == 0) {
+ 		TickCounter = 0;
+ 	}
+-}
+\ No newline at end of file
++}
+diff --git a/engine/Source/Holodeck/HolodeckCore/Public/HolodeckAgent.h b/engine/Source/Holodeck/HolodeckCore/Public/HolodeckAgent.h
+index a41461096f8f90342b493602bd71c175da1909db..de3f89a92371cc64d8abc4bc3ca0f4249bf08a13 100644
+--- a/engine/Source/Holodeck/HolodeckCore/Public/HolodeckAgent.h
++++ b/engine/Source/Holodeck/HolodeckCore/Public/HolodeckAgent.h
+@@ -56,6 +56,14 @@ public:
+ 	 */
+ 	virtual void Tick(float DeltaSeconds) override;
+ 
++	/**
++	 * EndPlay
++	 * Removes the agent from the server's AgentMap, so that no dangling pointer survives a
++	 * level reset or the destruction of a runtime-spawned agent (sonars iterate the map when
++	 * they build their octrees).
++	 */
++	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
++
+ 	/**
+ 	 * Teleport
+ 	 * Instantly moves the agent to target location, with the orientation that was
+@@ -138,7 +146,7 @@ public:
+ 	int*   OceanCurrentFieldsCountPtr;
+ 	bool*  ShowVectorFieldNamePtr;
+ 
+-	UHolodeckServer* Server;
++	UHolodeckServer* Server = nullptr;
+ 
+ private:
+ 	UHolodeckGameInstance* Instance;
+diff --git a/engine/Source/Holodeck/HolodeckCore/Public/HolodeckSonar.h b/engine/Source/Holodeck/HolodeckCore/Public/HolodeckSonar.h
+index 1c7b77c950029f98fcb53b4e17ff581acf453ce4..45fe01e726b09ef7b0e86acca3c887dad023a6cd 100644
+--- a/engine/Source/Holodeck/HolodeckCore/Public/HolodeckSonar.h
++++ b/engine/Source/Holodeck/HolodeckCore/Public/HolodeckSonar.h
+@@ -13,6 +13,9 @@
+ #include "HolodeckSonar.generated.h"
+ 
+ #define Pi 3.1415926535897932384626433832795
++
++class AHolodeckBuoyantAgent;
++
+ /**
+  * UHolodeckSonar
+  */
+@@ -36,6 +39,15 @@ public:
+ 	 */
+ 	virtual void BeginDestroy() override;
+ 
++	/**
++	 * Drop this sonar's in-memory octrees so that they are rebuilt from the current scene
++	 * (static octree loaded or recomputed from the cache, per-agent octrees re-collected),
++	 * exactly as at startup.  Used after the static scene changed at runtime.  The sensor
++	 * output is not meaningful again until the sonar has re-initialised and captured
++	 * (about 8 ticks plus one capture period).
++	 */
++	void ResetOctree();
++
+ protected:
+ 	void TickSensorComponent(
+ 		float						 DeltaTime,
+@@ -128,7 +140,9 @@ private:
+ 
+ 	// holds our implementation of Octrees
+ 	Octree*			octree = nullptr;
+-	TArray<Octree*> agents;
++	TArray<TWeakObjectPtr<AHolodeckBuoyantAgent>> agents;
++	void ClearOctreeLeaves();
++	void refreshOctreeQuery() const;
+ 	void viewLeaves(Octree* tree);
+ 
+ 	// What octrees we initally make

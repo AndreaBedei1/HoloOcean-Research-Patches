@@ -1,13 +1,13 @@
 # HoloOcean-Research-Patches
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24687594.svg)](https://doi.org/10.5281/zenodo.24687594)
-
-Source patches and a Windows installer for underwater robotics research in HoloOcean **2.3.0** with Unreal Engine **5.3**. Both profiles let a running simulation rebuild its sonar octree after geometry changes. The second profile also corrects the units of HoloOcean's built-in quadratic drag.
+Original research patches and a Windows installer for HoloOcean **2.3.0** with Unreal Engine **5.3**. Version 1.1.0 distributes the exact sonar patch for the historical HoloHybridAutomaton engine source `a8d3070` and the original HoloVirtualBattery drag patch.
 
 | Profile | Sonar octree | Quadratic drag |
 | --- | --- | --- |
-| `sonar` | Runtime full and regional rebuild, agent lifecycle fixes, boundary occupancy | Upstream 2.3.0 force scale |
-| `sonar-drag` | Same sonar changes | Converts SI newtons to kg·cm/s² before applying the existing force |
+| `sonar` | Original patch. Runtime full and regional rebuild, agent octrees and boundary occupancy. | Upstream 2.3.0 force scale |
+| `sonar-drag` | Same original sonar patch | Original drag patch converts SI newtons to kg·cm/s² before applying the existing force |
+
+The v1.0.0 sonar variant is preserved under `patches/reference/`. The installer selects the historical patch for both v1.1.0 profiles. The [source comparison](docs/SONAR_PATCH_COMPARISON.md) describes the differences and links the [historical provenance](docs/historical-provenance.json).
 
 The distribution is pinned to upstream tag `v2.3.0` at `49e70552dfd97273b7dfbe755fbe65d7738b24b7`. It requires an authorized HoloOcean checkout or authenticated GitHub access, a local official Windows Ocean 2.3.0 package, Unreal Engine 5.3, and the Windows C++ toolchain. See [installation](docs/INSTALLATION.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
@@ -16,6 +16,7 @@ The distribution is pinned to upstream tag `v2.3.0` at `49e70552dfd97273b7dfbe75
 ```powershell
 git clone https://github.com/AndreaBedei1/HoloOcean-Research-Patches.git
 Set-Location HoloOcean-Research-Patches
+git switch --detach v1.1.0
 python install.py --help
 python install.py --profile sonar --output ../holoocean-sonar --source ../HoloOcean-2.3.0
 python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source ../HoloOcean-2.3.0
@@ -43,6 +44,6 @@ Omit `region` for a full rebuild. Region coordinates are in client-world metres 
 
 Run `python -m unittest discover -s tests -v` for the public source checks. The real-engine commands and test coverage are in [validation](docs/VALIDATION.md). See [compatibility](docs/COMPATIBILITY.md) for environment limits, [reproducibility](docs/REPRODUCIBILITY.md) for what to retain, and the [migration guide](docs/MIGRATION.md) for project-specific changes.
 
-Cite Bedei, A. (2026). *HoloOcean-Research-Patches* (v1.0.0). Zenodo. Use the version DOI for experiments and the concept DOI for the software series. Record the profile and executable SHA-256 in experimental methods. [GitHub release](https://github.com/AndreaBedei1/HoloOcean-Research-Patches/releases/tag/v1.0.0) · [Version DOI](https://doi.org/10.5281/zenodo.24687594) · [Concept DOI](https://doi.org/10.5281/zenodo.24687593) · [Citation metadata](CITATION.cff).
+Cite Bedei, A. (2026). *HoloOcean-Research-Patches* (v1.1.0). For historical results, also record the original engine source commit, executable SHA-256 and experiment revision. Cite the exact version used for new simulations. [GitHub release](https://github.com/AndreaBedei1/HoloOcean-Research-Patches/releases/tag/v1.1.0) · [Concept DOI](https://doi.org/10.5281/zenodo.24687593) · [Citation metadata](CITATION.cff).
 
 Cite HoloOcean separately where appropriate. [HoloOcean publications](https://byu-holoocean.github.io/holoocean-docs/v2.3.0/).

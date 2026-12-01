@@ -8,6 +8,18 @@ import install
 
 
 class DistributionTests(unittest.TestCase):
+    def test_historical_patch_bytes_and_separate_v1_0_0_variant(self):
+        patch_dir = install.ROOT / "patches"
+        for path, size, digest in (
+            ("sonar-octree.patch", 18519, "963624952884277d87f79d4faff75c0d5dad9b98f14baa8b79b20d2b0243c37e"),
+            ("drag-units.patch", 597, "00f1b30383f4f40544a44c8660b84c4ade31c25bf6409b0d662a21728ab488fa"),
+            ("reference/sonar-octree-v1.0.0.patch", 25608, "93252df7a741e879c00c746573c2a26394faf7c273d66e4ecf2e79970d9be8b4"),
+        ):
+            with self.subTest(path=path):
+                patch = patch_dir / path
+                self.assertEqual(patch.stat().st_size, size)
+                self.assertEqual(install.sha256(patch), digest)
+
     def test_patch_hashes_and_source_only_scope(self):
         directory = install.ROOT / "patches"
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
