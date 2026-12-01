@@ -10,9 +10,10 @@ The commands and measurements below describe the v1.0.0 sonar variant. Use the v
 
 ```powershell
 git switch --detach v1.0.0
-python -m unittest discover -s tests -v
-$sonar = Resolve-Path ../holoocean-sonar
-$both = Resolve-Path ../holoocean-sonar-drag
+python install.py --profile sonar --output ../holoocean-v1.0.0-sonar
+python install.py --profile sonar-drag --output ../holoocean-v1.0.0-sonar-drag
+$sonar = Resolve-Path ../holoocean-v1.0.0-sonar
+$both = Resolve-Path ../holoocean-v1.0.0-sonar-drag
 & "$sonar/.venv/Scripts/python.exe" tests/engine/validate_sonar.py --package-root "$sonar/runtime/2.3.0/worlds/Ocean" --output sonar.json
 & "$both/.venv/Scripts/python.exe" tests/engine/validate_sonar.py --package-root "$both/runtime/2.3.0/worlds/Ocean" --output sonar-drag-sonar.json
 & "$sonar/.venv/Scripts/python.exe" tests/engine/validate_drag.py --package-root "$sonar/runtime/2.3.0/worlds/Ocean" --expected-scale 0.01 --output sonar-drag-baseline.json
