@@ -50,8 +50,9 @@ def git_env():
     return env
 
 
-def git(source, *args, env=None):
-    return subprocess.check_output(["git", *args], cwd=source, env=env or git_env()).decode(
+def git(source, *args, env=None, timeout=None):
+    return subprocess.check_output(["git", *args], cwd=source, env=env or git_env(),
+                                   timeout=timeout).decode(
         "utf-8", errors="replace"
     ).strip()
 
@@ -149,16 +150,17 @@ def find_unreal(explicit=None):
     if explicit is not None:
         return explicit.resolve()
     default = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.3"
-    if default.is_dir():
+    if (default / "Engine/Build/Build.version").is_file():
         return default.resolve()
     record = Path(os.environ.get("ProgramData", "C:/ProgramData")) / "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
     try:
         installed = json.loads(record.read_text(encoding="utf-8-sig")).get("InstallationList", [])
     except (OSError, ValueError, AttributeError):
         installed = []
-    for item in installed:
-        if isinstance(item, dict) and item.get("AppName") == "UE_5.3" and item.get("InstallLocation"):
-            return Path(item["InstallLocation"]).resolve()
+    for item in installed if isinstance(installed, list) else []:
+        location = item.get("InstallLocation") if isinstance(item, dict) else None
+        if isinstance(location, str) and location and item.get("AppName") == "UE_5.3":
+            return Path(location).resolve()
     return default.resolve()
 
 
@@ -308,14 +310,19 @@ def install(args):
             build_log_sha256=sha256(logs / "build.log"),
         )
         provenance(output, data)
-        smoke = [python, ROOT / "smoke.py", exe]
-        if "sonar-octree" not in PROFILE_PATCHES[args.profile]:
-            smoke.append("--no-sonar")
-        logged(smoke, logs / "smoke.log", scratch, env, timeout=200)
+        logged(smoke_command(python, exe, args.profile), logs / "smoke.log", scratch, env, timeout=200)
         data["smoke"] = "passed"
     data.update(status=status, timestamp_utc=datetime.now(timezone.utc).isoformat())
     provenance(output, data)
     return data
+
+
+def smoke_command(python, exe, profile):
+    """The installation smoke test; the sonar rebuild is checked only when the profile has it."""
+    command = [python, ROOT / "smoke.py", exe]
+    if "sonar-octree" not in PROFILE_PATCHES[profile]:
+        command.append("--no-sonar")
+    return command
 
 
 def check_environment(args):
@@ -330,7 +337,7 @@ def check_environment(args):
         detail = (f"{ue} ({version['MajorVersion']}.{version['MinorVersion']}.{version['PatchVersion']})"
                   if version else "requires Windows")
         results.append(("Unreal Engine 5.3 and Visual Studio C++ tools", version is not None, detail))
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         results.append(("Unreal Engine 5.3 and Visual Studio C++ tools", False, f"{ue}: {error}"))
     ocean = (args.ocean or default_ocean()).resolve()
     try:
@@ -343,7 +350,9 @@ def check_environment(args):
             git(args.source.resolve(), "cat-file", "-e", f"{UPSTREAM_REVISION}^{{commit}}")
             detail = f"{args.source.resolve()} contains {UPSTREAM_TAG}"
         else:
-            remote = git(ROOT, "ls-remote", "--exit-code", UPSTREAM_URL, f"refs/tags/{UPSTREAM_TAG}")
+            quiet = dict(git_env(), GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+            remote = git(ROOT, "ls-remote", "--exit-code", UPSTREAM_URL, f"refs/tags/{UPSTREAM_TAG}",
+                         env=quiet, timeout=60)
             if remote.split()[0] != UPSTREAM_REVISION:
                 raise ValueError("upstream tag does not match the pinned revision")
             detail = f"authenticated access to {UPSTREAM_URL}"

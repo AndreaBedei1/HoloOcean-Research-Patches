@@ -81,8 +81,20 @@ class InstallerTests(unittest.TestCase):
         ]}), encoding="utf-8")
         with patch.dict(install.os.environ, {"ProgramFiles": str(programs), "ProgramData": str(data)}):
             self.assertEqual(install.find_unreal(), engine.resolve())
+            # A leftover default folder without an engine does not hide the launcher record.
             (programs / "Epic Games/UE_5.3").mkdir(parents=True)
+            self.assertEqual(install.find_unreal(), engine.resolve())
+            build = programs / "Epic Games/UE_5.3/Engine/Build/Build.version"
+            build.parent.mkdir(parents=True)
+            build.write_text("{}", encoding="utf-8")
             self.assertEqual(install.find_unreal(), (programs / "Epic Games/UE_5.3").resolve())
+        for broken in ({"InstallationList": None}, {"InstallationList": 5}, [1, 2],
+                       {"InstallationList": [5, {"AppName": "UE_5.3", "InstallLocation": 7}]}):
+            record.write_text(json.dumps(broken), encoding="utf-8")
+            with patch.dict(install.os.environ, {"ProgramFiles": str(self.root / "none"),
+                                                 "ProgramData": str(data)}):
+                self.assertEqual(install.find_unreal(),
+                                 (self.root / "none/Epic Games/UE_5.3").resolve())
         record.write_text("not json", encoding="utf-8")
         with patch.dict(install.os.environ, {"ProgramFiles": str(self.root / "none"),
                                              "ProgramData": str(data)}):
@@ -98,6 +110,13 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(results["Official Ocean 2.3.0 package"][0])
         self.assertFalse(results["HoloOcean 2.3.0 source"][0])
         self.assertFalse(any(self.root.glob("**/provenance.json")))
+
+    def test_smoke_checks_the_sonar_rebuild_only_for_sonar_profiles(self):
+        for profile, sonar in (("sonar", True), ("sonar-drag", True), ("drag", False)):
+            with self.subTest(profile=profile):
+                command = install.smoke_command("python", "Holodeck.exe", profile)
+                self.assertEqual(command[:3], ["python", install.ROOT / "smoke.py", "Holodeck.exe"])
+                self.assertEqual("--no-sonar" in command, not sonar)
 
     def test_smoke_rejects_unknown_arguments_before_importing_holoocean(self):
         smoke = install.ROOT / "smoke.py"

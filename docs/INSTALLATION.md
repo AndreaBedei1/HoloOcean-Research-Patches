@@ -24,16 +24,17 @@ The output contains the Git-pinned `source/` with its patch delta staged, a priv
 
 ## HoloEnergy
 
-HoloEnergy uses the `drag` profile. After the installation, install HoloEnergy into the new environment and let it read the receipt:
+HoloEnergy uses the `drag` profile, built with Python 3.12 (`py -3.12 install.py ...`) so that the optional DESERT client can be added. After the installation, install HoloEnergy into the new environment, let it read the receipt, and run its backend check once:
 
 ```powershell
 $py = (Resolve-Path ../holoocean-drag/.venv/Scripts/python.exe).Path
 Set-Location ../HoloVirtualBattery
 & $py -m pip install -e .
 & $py -m holoenergy.cli setup-backend ../holoocean-drag
+& $py -m holoenergy.cli check-backend
 ```
 
-`setup-backend` accepts only installations whose receipt records the drag patch hash and whose executable matches its recorded hash. [HoloEnergy installation](https://github.com/AndreaBedei1/HoloVirtualBattery#installation).
+`setup-backend` accepts only installations whose receipt records the drag profile, the drag patch hash and a known patched source tree, and whose executable matches its recorded hash. It adds HoloEnergy's packages to the installation's `.venv`, so `logs/python-packages.txt` then lists the packages as installed by this installer. The receipt is not a measurement: `check-backend` starts the engine and must report `PASS` before quantitative use. [HoloEnergy installation](https://github.com/AndreaBedei1/HoloVirtualBattery#installation).
 
 ## Precompiled executables
 

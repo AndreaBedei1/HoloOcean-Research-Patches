@@ -1,6 +1,6 @@
 # HoloOcean-Research-Patches
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24712182.svg)](https://doi.org/10.5281/zenodo.24712182)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24687593.svg)](https://doi.org/10.5281/zenodo.24687593)
 
 Original research patches and a Windows installer for HoloOcean **2.3.0** with Unreal Engine **5.3**. The patches are the exact sonar patch of the historical HoloHybridAutomaton engine source `a8d3070` and the original HoloVirtualBattery drag patch. Version 1.2.0 adds a drag-only profile and a prerequisite check.
 
@@ -26,9 +26,9 @@ python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source
 python install.py --profile drag --output ../holoocean-drag --source ../HoloOcean-2.3.0
 ```
 
-`--check` reports Python, Git, Unreal Engine 5.3 (found in the default location or from the Epic Launcher record), the Visual Studio C++ tools, the official Ocean 2.3.0 package and access to the pinned HoloOcean source, and builds nothing.
+Use Python 3.12 if the environment will also run HoloEnergy with DESERT. `--check` reports Python, Git, Unreal Engine 5.3 (found in the default location or from the Epic Launcher record), the Visual Studio C++ tools, the official Ocean 2.3.0 package and access to the pinned HoloOcean source, and builds nothing.
 
-Use a different output directory for each profile or rebuild. Existing installations are never modified. The installer clones authorized source, verifies the pinned commit and patch digests, compiles the Win64 executable, copies the installed Ocean package to an isolated runtime, and creates a dedicated Python environment. It writes `provenance.json` and `logs/` to the output.
+Use a different output directory for each profile or rebuild. The installer never modifies an existing installation. It clones authorized source, verifies the pinned commit and patch digests, compiles the Win64 executable, copies the installed Ocean package to an isolated runtime, and creates a dedicated Python environment. It writes `provenance.json` and `logs/` to the output.
 
 ```powershell
 $env:HOLODECKPATH = (Resolve-Path ../holoocean-sonar/runtime).Path
@@ -50,6 +50,6 @@ Omit `region` for a full rebuild. Region coordinates are in client-world metres 
 
 Run `python -m unittest discover -s tests -v` for the public source checks. The real-engine commands and test coverage are in [validation](docs/VALIDATION.md). See [compatibility](docs/COMPATIBILITY.md) for environment limits, [reproducibility](docs/REPRODUCIBILITY.md) for what to retain, and the [migration guide](docs/MIGRATION.md) for project-specific changes.
 
-Cite Bedei, A. (2026). *HoloOcean-Research-Patches* (v1.2.0). Zenodo. For historical results, also record the original engine source commit, executable SHA-256 and experiment revision. Cite the exact version used for new simulations. [GitHub release](https://github.com/AndreaBedei1/HoloOcean-Research-Patches/releases/tag/v1.2.0) · [Version DOI](https://doi.org/10.5281/zenodo.24712182) · [Concept DOI](https://doi.org/10.5281/zenodo.24687593) · [Citation metadata](CITATION.cff).
+Cite Bedei, A. (2026). *HoloOcean-Research-Patches* (v1.2.0). Zenodo. For historical results, also record the original engine source commit, executable SHA-256 and experiment revision. Cite the exact version used for new simulations. [GitHub release](https://github.com/AndreaBedei1/HoloOcean-Research-Patches/releases/tag/v1.2.0) · [Concept DOI (all versions)](https://doi.org/10.5281/zenodo.24687593) · [Citation metadata](CITATION.cff).
 
 Cite HoloOcean separately where appropriate. [HoloOcean publications](https://byu-holoocean.github.io/holoocean-docs/v2.3.0/).
