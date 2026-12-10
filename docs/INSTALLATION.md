@@ -8,19 +8,36 @@ Follow HoloOcean's access instructions to link GitHub and Epic, accept the invit
 
 ## Build and install
 
-Pin the release with `git switch --detach v1.1.0`. Both v1.1.0 profiles select the original `a8d3070` sonar patch. The `sonar-drag` profile adds the original HoloVirtualBattery drag patch. The v1.0.0 sonar variant under `patches/reference/` is retained for comparison. [Patch identities](SONAR_PATCH_COMPARISON.md).
+Pin the release with `git switch --detach v1.2.0` and run `python install.py --check` to see which prerequisites are found. The `sonar` and `sonar-drag` profiles select the original `a8d3070` sonar patch; `sonar-drag` adds the original HoloVirtualBattery drag patch. The `drag` profile applies that drag patch alone to upstream v2.3.0. The v1.0.0 sonar variant under `patches/reference/` is retained for comparison. [Patch identities](SONAR_PATCH_COMPARISON.md).
 
 Run this command from a committed checkout of the patch project. `--source` accepts an authorized Git checkout containing the exact upstream commit. With `--source` omitted, configure Git credentials for the official upstream URL. The installer verifies the remote tag before cloning. A source ZIP of upstream lacks the Git object needed for the exact-revision check.
 
 ```powershell
-python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source ../HoloOcean --ue (Join-Path $env:ProgramFiles 'Epic Games/UE_5.3')
+python install.py --profile sonar-drag --output ../holoocean-sonar-drag --source ../HoloOcean
 ```
 
-Add `--ocean` for a differently located official package. UnrealBuildTool selects the compiler and SDK by default. Use `--compiler-version` and `--windows-sdk` to reproduce a specific toolchain and `--jobs` to set compiler concurrency. Use `--prepare-only` to verify the patched source tree without Unreal, cooked content, or an engine launch. Preparation and a full build each require a separate output directory.
+Without `--ue`, the installer uses `%ProgramFiles%\Epic Games\UE_5.3` and otherwise the `UE_5.3` entry of the Epic Launcher's `LauncherInstalled.dat`. Add `--ocean` for a differently located official package. UnrealBuildTool selects the compiler and SDK by default. Use `--compiler-version` and `--windows-sdk` to reproduce a specific toolchain and `--jobs` to set compiler concurrency. Use `--prepare-only` to verify the patched source tree without Unreal, cooked content, or an engine launch. Preparation and a full build each require a separate output directory.
 
 A successful installation can be requested again with the same arguments. The installer checks the recorded patch identity and executable hash. A different profile, a different patch commit, or an interrupted install requires a new output directory. The logs in an interrupted output identify the failing step and are retained.
 
-The output contains the Git-pinned `source/` with its patch delta staged, a private `runtime/`, a Python `.venv/`, `provenance.json` and `logs/`. Point `HOLODECKPATH` at the runtime directory one level above `2.3.0` and use the installed Python executable together with it. Give concurrent simulations separate runtime copies so caches and logs stay isolated.
+The output contains the Git-pinned `source/` with its patch delta staged, a private `runtime/`, a Python `.venv/`, `provenance.json` and `logs/`. The final smoke test starts the engine once off-screen; for the `drag` profile it checks the engine handshake and a finite pose, for the sonar profiles also the octree rebuild command. Point `HOLODECKPATH` at the runtime directory one level above `2.3.0` and use the installed Python executable together with it. Give concurrent simulations separate runtime copies so caches and logs stay isolated.
+
+## HoloEnergy
+
+HoloEnergy uses the `drag` profile. After the installation, install HoloEnergy into the new environment and let it read the receipt:
+
+```powershell
+$py = (Resolve-Path ../holoocean-drag/.venv/Scripts/python.exe).Path
+Set-Location ../HoloVirtualBattery
+& $py -m pip install -e .
+& $py -m holoenergy.cli setup-backend ../holoocean-drag
+```
+
+`setup-backend` accepts only installations whose receipt records the drag patch hash and whose executable matches its recorded hash. [HoloEnergy installation](https://github.com/AndreaBedei1/HoloVirtualBattery#installation).
+
+## Precompiled executables
+
+No precompiled executable is published. Only `Holodeck.exe` differs from the official Ocean package, so an executable-only download paired with the user's own official package would avoid redistributing cooked content. It is still not provided because the executable is compiled from HoloOcean source that is shared only through the upstream access process and contains Unreal Engine code under Epic's EULA, and redistribution by a third party has not been confirmed with the HoloOcean maintainers. A downloaded executable would also bypass the source, patch and package checks that the installer performs, and users would run an unsigned binary built elsewhere. The installer needs the same upstream access that HoloOcean already requires, plus Unreal Engine and Visual Studio, and records the identity of what it builds.
 
 ## Build scope
 

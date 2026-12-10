@@ -1,7 +1,9 @@
+import argparse
 import hashlib
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -52,6 +54,57 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.files["drag"].read_bytes(), b"patched\n")
         with self.assertRaisesRegex(ValueError, "selected profile"):
             install.apply_profile(self.repo, self.base, sonar)
+
+    def test_drag_profile_applies_only_the_drag_patch(self):
+        self.assertEqual(install.PROFILE_PATCHES["drag"], ("drag-units",))
+        self.assertEqual(install.PROFILE_PATCHES["sonar"], ("sonar-octree",))
+        self.assertEqual(install.PROFILE_PATCHES["sonar-drag"], ("sonar-octree", "drag-units"))
+        drag = [self.patches["drag"]]
+        tree = install.apply_profile(self.repo, self.base, drag)
+        self.assertEqual(self.files["drag"].read_bytes(), b"patched\n")
+        self.assertEqual(self.files["sonar"].read_bytes(), b"pristine\n")
+        self.assertEqual(tree, install.apply_profile(self.repo, self.base, drag))
+        self.git("reset", "--hard", "-q")
+        sonar_tree = install.apply_profile(self.repo, self.base, [self.patches["sonar"]])
+        self.assertNotEqual(tree, sonar_tree)
+
+    def test_unreal_is_found_from_the_epic_launcher_record(self):
+        explicit = self.root / "Custom UE"
+        self.assertEqual(install.find_unreal(explicit), explicit.resolve())
+        programs, data = self.root / "Programs", self.root / "ProgramData"
+        record = data / "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+        record.parent.mkdir(parents=True)
+        engine = self.root / "Engines/UE_5.3"
+        record.write_text(json.dumps({"InstallationList": [
+            {"AppName": "UE_5.2", "InstallLocation": str(self.root / "Engines/UE_5.2")},
+            {"AppName": "UE_5.3", "InstallLocation": str(engine)},
+        ]}), encoding="utf-8")
+        with patch.dict(install.os.environ, {"ProgramFiles": str(programs), "ProgramData": str(data)}):
+            self.assertEqual(install.find_unreal(), engine.resolve())
+            (programs / "Epic Games/UE_5.3").mkdir(parents=True)
+            self.assertEqual(install.find_unreal(), (programs / "Epic Games/UE_5.3").resolve())
+        record.write_text("not json", encoding="utf-8")
+        with patch.dict(install.os.environ, {"ProgramFiles": str(self.root / "none"),
+                                             "ProgramData": str(data)}):
+            self.assertEqual(install.find_unreal(), (self.root / "none/Epic Games/UE_5.3").resolve())
+
+    def test_check_reports_missing_prerequisites_without_building(self):
+        args = argparse.Namespace(ue=self.root / "no-engine", ocean=self.root / "no-ocean",
+                                  source=self.repo)
+        results = {name: (ok, detail) for name, ok, detail in install.check_environment(args)}
+        self.assertEqual(len(results), 6)
+        self.assertTrue(results["Git"][0])
+        self.assertFalse(results["Unreal Engine 5.3 and Visual Studio C++ tools"][0])
+        self.assertFalse(results["Official Ocean 2.3.0 package"][0])
+        self.assertFalse(results["HoloOcean 2.3.0 source"][0])
+        self.assertFalse(any(self.root.glob("**/provenance.json")))
+
+    def test_smoke_rejects_unknown_arguments_before_importing_holoocean(self):
+        smoke = install.ROOT / "smoke.py"
+        result = subprocess.run([sys.executable, str(smoke), "Holodeck.exe", "--bogus"],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("usage: smoke.py", result.stderr)
 
     def test_rejects_wrong_base_or_unrelated_changes(self):
         patches = [self.patches["sonar"]]

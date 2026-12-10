@@ -4,9 +4,9 @@ title: HoloOcean-Research-Patches
 authors:
   - given-names: Andrea
     family-names: Bedei
-version: 1.1.0
-date-released: "2026-12-01"
-doi: "10.5281/zenodo.24712182"
+version: 1.2.0
+date-released: "2026-12-10"
+doi: "10.5281/zenodo.24687593"
 type: software
 license: MIT
 repository-code: "https://github.com/AndreaBedei1/HoloOcean-Research-Patches"

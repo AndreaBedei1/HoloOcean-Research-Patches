@@ -23,7 +23,8 @@ class DistributionTests(unittest.TestCase):
     def test_patch_hashes_and_source_only_scope(self):
         directory = install.ROOT / "patches"
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(manifest), set(install.PROFILE_PATCHES["sonar-drag"]))
+        self.assertEqual(set(manifest), {name for names in install.PROFILE_PATCHES.values()
+                                         for name in names})
         changed = {}
         for name, digest in manifest.items():
             patch = directory / f"{name}.patch"

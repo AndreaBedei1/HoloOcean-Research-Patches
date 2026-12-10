@@ -8,7 +8,7 @@
 | Linux | Source CI can run without Unreal. The Linux engine, installation, and simulation remain unverified. |
 | Unreal Editor | The recorded v1.0.0 runtime validation used an isolated packaged process. Multi-world PIE is unsupported because upstream keeps octree state process-wide. |
 
-The two v1.1.0 profiles use the original sonar patch. `sonar` leaves the upstream quadratic drag scale in place. `sonar-drag` adds the original factor-of-100 force conversion and was checked as a source composition. The v1.0.0 profiles used a later sonar variant. Pin the version, client, engine and profile together. [Source differences](SONAR_PATCH_COMPARISON.md).
+The `sonar` and `sonar-drag` profiles use the original sonar patch. `sonar` leaves the upstream quadratic drag scale in place. `sonar-drag` adds the original factor-of-100 force conversion and was checked as a source composition. `drag` applies only that conversion to upstream v2.3.0 and leaves the upstream sonar unchanged. The v1.0.0 profiles used a later sonar variant. Pin the version, client, engine and profile together. [Source differences](SONAR_PATCH_COMPARISON.md).
 
 HoloOcean 2.4.0 and `develop` are outside the supported source revision. The checked upstream 2.4.0 client has no equivalent runtime octree rebuild method. The vehicle-level buoyancy paths examined in 2.4.0 and `develop` still submit an unscaled SI drag vector. Those versions have additional drag code paths that would require their own review. [Authorized upstream](https://github.com/byu-holoocean/HoloOcean) · [Upstream 2.3.0 documentation](https://byu-holoocean.github.io/holoocean-docs/v2.3.0/).
 

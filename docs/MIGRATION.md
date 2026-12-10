@@ -72,15 +72,15 @@ The current bridge runner targets Linux. It uses `signal.SIGHUP` and records the
 
 ## HoloEnergy (HoloVirtualBattery)
 
-Use `sonar-drag` for new native BlueROV2 energy studies. HoloEnergy passes the current to the simulator in native mode and computes energy from the actuator effort. Its native verification checks the backend and applies no external drag scaling. Historical final experiments used the separate drag-corrected backend at 100 Hz and record its identity per run. The earlier verified-build receipt identifies SHA-256 `4d6c2d46be8703758fbe4e9b62a99d4037aec0e220cca3a60b22b488d441684a`. The consolidated profile requires a new backend check and new run provenance. [Backend compatibility](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/docs/holoocean_compatibility.md) · [Historical build receipt](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/sources/verified_backend/build_provenance/patched-after_manifest.json) · [Final experiment protocol](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/03e6484c76c0707860314ea98bd9f5bd139f4dd9/docs/paper/FINAL_EXPERIMENTS.md)
+Use `drag` for new native BlueROV2 energy studies (`sonar-drag` also works when a project needs both patches). HoloEnergy passes the current to the simulator in native mode and computes energy from the actuator effort. Its native verification checks the backend and applies no external drag scaling. Historical final experiments used the separate drag-corrected backend at 100 Hz and record its identity per run. The earlier verified-build receipt identifies SHA-256 `4d6c2d46be8703758fbe4e9b62a99d4037aec0e220cca3a60b22b488d441684a`. The consolidated profile requires a new backend check and new run provenance. [Backend compatibility](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/docs/holoocean_compatibility.md) · [Historical build receipt](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/69654111ae1ae6aa1ff15d74118a8375f9d4c55c/sources/verified_backend/build_provenance/patched-after_manifest.json) · [Final experiment protocol](https://github.com/AndreaBedei1/HoloVirtualBattery/blob/03e6484c76c0707860314ea98bd9f5bd139f4dd9/docs/paper/FINAL_EXPERIMENTS.md)
 
-Use a HoloVirtualBattery revision that contains the native workflow, such as the one linked above. From the patch repository, install the combined profile. In a new PowerShell session, point the check to the isolated package and the patched source checkout. Require reported PASS for the current and still-water drag, and require the physics step to agree with the requested 100 Hz client rate.
+Use a HoloVirtualBattery revision that contains the native workflow, such as the one linked above. From the patch repository, install the drag profile. In a new PowerShell session, point the check to the isolated package and the patched source checkout. Require reported PASS for the current and still-water drag, and require the physics step to agree with the requested 100 Hz client rate.
 
 ```powershell
 $battery = (Resolve-Path -LiteralPath '../HoloVirtualBattery').Path
 $installation = Join-Path $env:TEMP ('holo-energy-drag-' + [guid]::NewGuid())
-python install.py --profile sonar-drag --output $installation
-if ($LASTEXITCODE -ne 0) { throw 'The sonar-drag installation failed.' }
+python install.py --profile drag --output $installation
+if ($LASTEXITCODE -ne 0) { throw 'The drag installation failed.' }
 
 $env:HOLODECKPATH = Join-Path $installation 'runtime'
 $py = Join-Path $installation '.venv/Scripts/python.exe'

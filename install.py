@@ -18,8 +18,12 @@ UPSTREAM_URL = "https://github.com/byu-holoocean/HoloOcean.git"
 UPSTREAM_TAG = "v2.3.0"
 UPSTREAM_REVISION = "49e70552dfd97273b7dfbe755fbe65d7738b24b7"
 VERSION = "2.3.0"
-PROJECT_VERSION = "1.1.0"
-PROFILE_PATCHES = {"sonar": ("sonar-octree",), "sonar-drag": ("sonar-octree", "drag-units")}
+PROJECT_VERSION = "1.2.0"
+PROFILE_PATCHES = {
+    "sonar": ("sonar-octree",),
+    "sonar-drag": ("sonar-octree", "drag-units"),
+    "drag": ("drag-units",),
+}
 OCEAN_EXE = Path("Windows/Holodeck/Binaries/Win64/Holodeck.exe")
 OCEAN_PAKS = tuple(Path("Windows/Holodeck/Content/Paks") / name for name in (
     "global.ucas", "global.utoc", "Holodeck-Windows.pak",
@@ -135,6 +139,29 @@ def patch_revision():
     raise ValueError("Use a Git checkout or a source archive with an embedded commit hash")
 
 
+def default_ocean():
+    local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+    return (local / "holoocean" / VERSION / "worlds/Ocean").resolve()
+
+
+def find_unreal(explicit=None):
+    """Unreal Engine 5.3: the given folder, the default Epic location, else the Epic Launcher record."""
+    if explicit is not None:
+        return explicit.resolve()
+    default = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.3"
+    if default.is_dir():
+        return default.resolve()
+    record = Path(os.environ.get("ProgramData", "C:/ProgramData")) / "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+    try:
+        installed = json.loads(record.read_text(encoding="utf-8-sig")).get("InstallationList", [])
+    except (OSError, ValueError, AttributeError):
+        installed = []
+    for item in installed:
+        if isinstance(item, dict) and item.get("AppName") == "UE_5.3" and item.get("InstallLocation"):
+            return Path(item["InstallLocation"]).resolve()
+    return default.resolve()
+
+
 def windows_tools(ue):
     engine = ue / "Engine"
     version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
@@ -202,11 +229,10 @@ def install(args):
     if not args.prepare_only:
         if os.name != "nt" or platform.machine().lower() not in ("amd64", "x86_64"):
             raise ValueError("Engine builds require 64-bit Windows")
-        default_ocean = (Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
-                         / "holoocean" / VERSION / "worlds/Ocean").resolve()
-        ocean = (args.ocean or default_ocean).resolve()
-        ue = (args.ue or Path(os.environ["ProgramFiles"]) / "Epic Games/UE_5.3").resolve()
-        protected.extend((ocean, default_ocean.parents[2], ue))
+        official = default_ocean()
+        ocean = (args.ocean or official).resolve()
+        ue = find_unreal(args.ue)
+        protected.extend((ocean, official.parents[2], ue))
     if any(output == p or p in output.parents or output in p.parents for p in protected):
         raise ValueError("Output must be separate from the project, upstream, Unreal and official package")
 
@@ -282,11 +308,50 @@ def install(args):
             build_log_sha256=sha256(logs / "build.log"),
         )
         provenance(output, data)
-        logged([python, ROOT / "smoke.py", exe], logs / "smoke.log", scratch, env, timeout=200)
+        smoke = [python, ROOT / "smoke.py", exe]
+        if "sonar-octree" not in PROFILE_PATCHES[args.profile]:
+            smoke.append("--no-sonar")
+        logged(smoke, logs / "smoke.log", scratch, env, timeout=200)
         data["smoke"] = "passed"
     data.update(status=status, timestamp_utc=datetime.now(timezone.utc).isoformat())
     provenance(output, data)
     return data
+
+
+def check_environment(args):
+    """Report each prerequisite of a build as (name, ok, detail) without building anything."""
+    results = [("Python 3.11 or newer", sys.version_info >= (3, 11), platform.python_version()),
+               ("Git", bool(shutil.which("git")), shutil.which("git") or "not found")]
+    windows = os.name == "nt" and platform.machine().lower() in ("amd64", "x86_64")
+    results.append(("64-bit Windows", windows, platform.platform()))
+    ue = find_unreal(args.ue)
+    try:
+        version = windows_tools(ue)[0] if windows else None
+        detail = (f"{ue} ({version['MajorVersion']}.{version['MinorVersion']}.{version['PatchVersion']})"
+                  if version else "requires Windows")
+        results.append(("Unreal Engine 5.3 and Visual Studio C++ tools", version is not None, detail))
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        results.append(("Unreal Engine 5.3 and Visual Studio C++ tools", False, f"{ue}: {error}"))
+    ocean = (args.ocean or default_ocean()).resolve()
+    try:
+        validate_ocean(ocean)
+        results.append(("Official Ocean 2.3.0 package", True, str(ocean)))
+    except (OSError, ValueError) as error:
+        results.append(("Official Ocean 2.3.0 package", False, f"{ocean}: {error}"))
+    try:
+        if args.source:
+            git(args.source.resolve(), "cat-file", "-e", f"{UPSTREAM_REVISION}^{{commit}}")
+            detail = f"{args.source.resolve()} contains {UPSTREAM_TAG}"
+        else:
+            remote = git(ROOT, "ls-remote", "--exit-code", UPSTREAM_URL, f"refs/tags/{UPSTREAM_TAG}")
+            if remote.split()[0] != UPSTREAM_REVISION:
+                raise ValueError("upstream tag does not match the pinned revision")
+            detail = f"authenticated access to {UPSTREAM_URL}"
+        results.append(("HoloOcean 2.3.0 source", True, detail))
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError) as error:
+        results.append(("HoloOcean 2.3.0 source", False,
+                        f"{error}; pass --source or configure Git access to {UPSTREAM_URL}"))
+    return results
 
 
 def version_argument(value):
@@ -297,8 +362,9 @@ def version_argument(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=PROFILE_PATCHES, required=True)
-    parser.add_argument("--output", type=Path, required=True, help="new isolated installation directory")
+    parser.add_argument("--profile", choices=PROFILE_PATCHES,
+                        help="sonar, sonar-drag or drag (drag correction only)")
+    parser.add_argument("--output", type=Path, help="new isolated installation directory")
     parser.add_argument("--source", type=Path, help="an authorized Git checkout containing upstream v2.3.0")
     parser.add_argument("--ue", type=Path, help="installed Unreal Engine 5.3 (defaults to Epic Launcher location)")
     parser.add_argument("--ocean", type=Path, help="authorized local official Windows Ocean 2.3.0 package")
@@ -306,7 +372,16 @@ def main():
     parser.add_argument("--compiler-version", type=version_argument)
     parser.add_argument("--windows-sdk", type=version_argument)
     parser.add_argument("--prepare-only", action="store_true", help="apply patches without building")
+    parser.add_argument("--check", action="store_true",
+                        help="report the detected prerequisites and exit without building")
     args = parser.parse_args()
+    if args.check:
+        results = check_environment(args)
+        for name, ok, detail in results:
+            print(f"[{'ok' if ok else 'missing'}] {name}: {detail}")
+        parser.exit(0 if all(ok for _, ok, _ in results) else 1)
+    if not args.profile or not args.output:
+        parser.error("--profile and --output are required unless --check is given")
     try:
         result = install(args)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
