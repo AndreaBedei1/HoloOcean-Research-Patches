@@ -1,5 +1,9 @@
 # Validation
 
+## v1.2.0 drag profile verification
+
+All three profiles were prepared with `--prepare-only` from an authorized checkout of upstream `49e70552dfd97273b7dfbe755fbe65d7738b24b7` on Windows 11. The resulting Git trees equal the values recorded in the [historical provenance](historical-provenance.json): `drag` gives `2c86274c85a4bbd956313d8ac3f9328e334d7707` (historical drag), `sonar-drag` gives `19bfdeeccba97e63d4b0359d81973993547db27b` and `sonar` gives `4442861840ce90df6f79462fd66c92597a56dcce`. The `drag` tree changes only `HolodeckBuoyantAgent.cpp`, whose blob `b457d148c5d21e2fe038bd845e96f8ec3de804e9` is identical to the source of the drag-corrected HoloEnergy executable used for its published results. A repeated request returned the recorded preparation. `install.py --check` found every prerequisite on the same machine. Building and running the `drag` profile was not part of this verification: the first build re-runs the profile-aware smoke test, and quantitative use requires the drag check below or HoloEnergy's backend check on the new executable.
+
 ## v1.1.0 historical source verification
 
 This release verifies patch identity and the resulting source. The original sonar patch matches all 12 changed source blobs in `a8d3070`. The original drag patch matches HoloVirtualBattery's artifact and resulting C++ blob. Both installer profiles were prepared against the authorized upstream commit and their resulting trees were compared with the recorded values. Each historical executable and its experiment results retain their original provenance. [Source comparison](SONAR_PATCH_COMPARISON.md) · [Historical evidence](historical-provenance.json).
