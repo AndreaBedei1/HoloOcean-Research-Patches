@@ -5,7 +5,7 @@ authors:
   - given-names: Andrea
     family-names: Bedei
 version: 1.2.0
-date-released: "2026-12-10"
+date-released: "2026-12-22"
 doi: "10.5281/zenodo.24687593"
 type: software
 license: MIT
